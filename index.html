@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>gestaltOS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="gestaltOS: lean agentic systems. Quality, efficiency and control for agent work, with a suite of standalone tools.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400&family=Noto+Sans:wght@400&family=JetBrains+Mono:wght@300;400&display=swap">
+<style>
+/* Layout: one centred column of line-drawn sections on warm charcoal. Structure is carried by
+   thin slate lines and sharp orange nodes, never by filled cards. Tokens follow
+   gestaltos/docs/STYLE.md and gestaltos/app/scripts/theme.gd. Dark only by decision. */
+:root {
+  color-scheme: dark;
+  --bg: #21201b;
+  --panel: #29281f;
+  --slate: #586673;
+  --slate-soft: #7d93a8;
+  --slate-dim: #46525f;
+  --orange: #c0612e;
+  --orange-lit: #d2692f;
+  --orange-soft: #893f1a;
+  --orange-pale: #d49168;   /* soft orange for small headings on dark */
+  --core: #ffd9b8;
+  --tan: #8a837b;
+  --text: #c9ced6;
+  --text-dim: #8796a6;
+  --line: rgba(88, 102, 115, 0.4);
+  --line-faint: rgba(88, 102, 115, 0.22);
+  /* Same faces as the app (theme.gd): thin Montserrat for headings and the wordmark,
+     Noto Sans for anything meant to be read, mono for data. */
+  --display: "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Noto Sans", Inter, "Segoe UI", Cantarell, "DejaVu Sans", Arial, sans-serif;
+  --mono: "JetBrains Mono", "DejaVu Sans Mono", Consolas, Menlo, monospace;
+  --col: 1080px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 1.5px solid var(--orange-lit); outline-offset: 3px; }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { font-family: var(--display); font-weight: 300; margin: 0; text-wrap: balance; }
+.wordmark, .tagline, .pillar .claim, .shot figcaption strong { font-family: var(--display); }
+p { margin: 0; }
+
+.wrap {
+  max-width: var(--col);
+  margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.mono { font-family: var(--mono); }
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.wordmark { font-weight: 300; color: var(--slate-soft); text-decoration: none; letter-spacing: 0.01em; }
+.wordmark b { font-weight: 300; color: var(--orange-lit); font-size: 1.1em; }
+
+/* ---------- top bar ---------- */
+.top {
+  position: absolute; inset: 0 0 auto 0; z-index: 3;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+.top .wordmark { font-size: 20px; }
+.top nav { display: flex; gap: 26px; align-items: center; }
+.top nav a {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-dim); text-decoration: none; padding-block: 6px; border-bottom: 1px solid transparent;
+}
+.top nav a:hover { color: var(--text); border-bottom-color: var(--orange); }
+@media (max-width: 720px) { .top nav a.opt { display: none; } }
+
+/* ---------- hero ---------- */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line-faint); }
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+main, footer, .hero { position: relative; z-index: 1; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero > .wrap {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding-block: clamp(300px, 46vw, 430px) 72px;
+}
+.hero h1 {
+  font-size: clamp(56px, 11vw, 124px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: var(--slate-soft);
+}
+.tagline {
+  margin-top: 18px;
+  font-size: clamp(17px, 2.7vw, 30px);
+  font-weight: 300;
+  letter-spacing: 0.34em;
+  margin-right: -0.34em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.hero h1 em { font-style: normal; color: var(--orange-lit); font-size: 1.1em; }
+.triad {
+  margin-top: 20px;
+  font-family: var(--mono);
+  font-size: clamp(11px, 1.5vw, 14px);
+  letter-spacing: 0.34em;
+  color: var(--tan);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px;
+}
+.triad i { font-style: normal; color: var(--orange); }
+.lede { margin-top: 26px; max-width: 54ch; color: var(--text-dim); }
+.cta-row { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: center; }
+.btn {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+  text-decoration: none; color: var(--core);
+  padding: 13px 22px; border: 1px solid var(--orange); border-radius: 2px;
+  background: rgba(137, 63, 26, 0.18);
+  display: inline-flex; align-items: center; gap: 12px;
+  transition: background 0.2s, border-color 0.2s;
+}
+.btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--orange-lit); box-shadow: 0 0 0 2px #3d1f10; }
+.btn:hover { background: rgba(137, 63, 26, 0.34); border-color: var(--orange-lit); }
+.link {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-dim); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 3px;
+}
+.link:hover { color: var(--text); border-bottom-color: var(--orange); }
+.statusbox {
+  position: absolute; z-index: 2; left: max(20px, env(safe-area-inset-left, 0px)); top: 76px;
+  font-family: var(--mono); font-size: 11px; line-height: 1.9; color: var(--tan);
+  background: rgba(41, 40, 31, 0.72); padding: 8px 14px; border-left: 1px solid var(--line);
+}
+.statusbox b { font-weight: 400; color: var(--text); }
+.statusbox b.o { color: var(--orange-lit); }
+@media (max-width: 720px) { .statusbox { display: none; } }
+
+/* ---------- sections ---------- */
+section { padding-block: clamp(64px, 9vw, 112px); }
+.head { display: grid; gap: 14px; max-width: 62ch; margin-bottom: clamp(36px, 5vw, 56px); }
+.head h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; font-weight: 200; }
+.head p { color: var(--text-dim); }
+.rule { border: 0; border-top: 1px solid var(--line-faint); margin: 0; }
+
+/* pillars: three nodes on one line */
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; }
+.pillars::before { content: ""; position: absolute; left: 0; right: 0; top: 43px; border-top: 1px solid var(--line); }
+.pillar { position: relative; padding: 70px 28px 0 0; min-width: 0; }
+.pillar::before {
+  content: ""; position: absolute; left: 0; top: 36px; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--orange-lit); box-shadow: 0 0 0 2px #3d1f10, 0 0 0 6px var(--bg);
+}
+.pillar h3 { position: absolute; left: 0; top: 0; font-family: var(--mono); font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--orange-pale); }
+.pillar .claim { margin-top: 14px; font-size: 22px; line-height: 1.3; font-weight: 300; color: var(--text); }
+.pillar .how { margin-top: 12px; font-size: 15.5px; color: var(--text-dim); }
+.pillar .via { margin-top: 16px; font-family: var(--mono); font-size: 11px; color: var(--tan); letter-spacing: 0.04em; }
+@media (max-width: 820px) {
+  .pillars { grid-template-columns: 1fr; gap: 40px; }
+  .pillars::before { left: 7px; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 1px solid var(--line); }
+  .pillar { padding: 0 0 0 38px; }
+  .pillar::before { top: 0; }
+  .pillar h3 { position: static; }
+}
+
+/* flagship tools */
+.tools { display: grid; gap: 0; }
+.tool {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 0.9fr); gap: 20px 44px; align-items: start;
+  padding-block: 40px; border-top: 1px solid var(--line-faint);
+}
+.tool:last-child { border-bottom: 1px solid var(--line-faint); }
+.tool svg { width: 100%; max-width: 200px; height: auto; }
+.tool h3 { font-size: 28px; font-weight: 300; }
+.tool h3 small { display: block; margin-top: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan); }
+.tool .promise { margin-top: 14px; color: var(--text); font-size: 18px; line-height: 1.5; }
+.facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 12px; font-size: 15px; color: var(--text-dim); }
+.facts li { position: relative; padding-left: 20px; }
+.facts li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--slate); }
+.facts code, .head code { font-family: var(--mono); font-size: 0.86em; color: var(--tan); }
+@media (max-width: 900px) {
+  .tool { grid-template-columns: 110px minmax(0, 1fr); }
+  .tool .facts { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .tool { grid-template-columns: 1fr; }
+  .tool svg { max-width: 130px; }
+}
+
+/* screens */
+.screens { display: grid; gap: 64px; }
+.shot { margin: 0; display: grid; gap: 18px; }
+.frame {
+  position: relative; border: 1px solid var(--line); border-radius: 2px; background: #1c1b17;
+}
+.frame::before, .frame::after {
+  content: ""; position: absolute; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--slate); z-index: 2;
+}
+.frame::before { left: -5px; top: -5px; }
+.frame::after { right: -5px; bottom: -5px; }
+.frame img {
+  width: 100%; height: auto; opacity: 0.94;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+}
+.call { position: absolute; width: 0; height: 0; z-index: 1; }
+.call::before {
+  content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid var(--core); background: rgba(210, 105, 47, 0.35);
+}
+.call span {
+  position: absolute; top: -12px; white-space: nowrap;
+  font-family: var(--mono); font-size: 11px; line-height: 1; color: var(--core);
+  background: rgba(33, 32, 27, 0.92); border: 1px solid var(--orange-soft); padding: 6px 9px;
+}
+.call.r span { left: 46px; }
+.call.l span { right: 46px; }
+.call::after { content: ""; position: absolute; top: 0; width: 38px; border-top: 1px solid var(--orange); }
+.call.r::after { left: 8px; }
+.call.l::after { right: 8px; }
+@media (max-width: 760px) { .call { display: none; } }
+.shot figcaption { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 8px 40px; align-items: baseline; }
+.shot figcaption strong { font-weight: 300; font-size: 21px; color: var(--text); }
+.shot figcaption span { color: var(--text-dim); font-size: 15.5px; }
+@media (max-width: 700px) { .shot figcaption { grid-template-columns: 1fr; } }
+
+/* use cases */
+.uses { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.use { padding: 26px 20px 4px 0; position: relative; min-width: 0; }
+.use::before { content: ""; position: absolute; left: 0; top: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--slate-soft); }
+.use h3 { font-size: 19px; color: var(--text); }
+.use p { margin-top: 10px; font-size: 14.5px; color: var(--text-dim); line-height: 1.55; }
+.use .gain { margin-top: 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange-lit); }
+@media (max-width: 980px) { .uses { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; } }
+@media (max-width: 480px) { .uses { grid-template-columns: 1fr; } }
+
+/* benchmarks placeholder */
+.bench { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.slot { border: 1px dashed var(--line); border-radius: 2px; padding: 24px; display: grid; gap: 12px; min-width: 0; }
+.slot .val { font-family: var(--mono); font-size: 40px; font-weight: 300; color: var(--slate-dim); line-height: 1; font-variant-numeric: tabular-nums; }
+.slot h3 { font-size: 18px; color: var(--text); }
+.slot p { font-size: 14.5px; color: var(--text-dim); }
+.slot .bar { height: 1px; background: var(--line); position: relative; margin-top: 6px; }
+.slot .bar::after { content: ""; position: absolute; left: 0; top: -3px; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--slate); background: var(--bg); }
+@media (max-width: 820px) { .bench { grid-template-columns: 1fr; } }
+
+/* perks */
+.perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line-faint); border-bottom: 1px solid var(--line-faint); }
+.perk { padding: 30px 28px 30px 0; min-width: 0; }
+.perk + .perk { padding-left: 28px; border-left: 1px solid var(--line-faint); }
+.perk h3 { font-size: 21px; }
+.perk p { margin-top: 10px; font-size: 15px; color: var(--text-dim); }
+@media (max-width: 820px) {
+  .perks { grid-template-columns: 1fr; }
+  .perk + .perk { padding-left: 0; border-left: 0; border-top: 1px solid var(--line-faint); }
+}
+
+/* get started */
+.start { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px 64px; align-items: start; }
+.term { border: 1px solid var(--line); border-radius: 2px; min-width: 0; }
+.term .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line-faint); }
+.term pre { margin: 0; padding: 20px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.9; color: var(--text); }
+.term pre .p { color: var(--orange-lit); user-select: none; }
+.term pre .c { color: var(--tan); }
+.copy {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-dim); background: none; border: 1px solid var(--line); border-radius: 2px; padding: 5px 10px; cursor: pointer;
+}
+.copy:hover { color: var(--text); border-color: var(--orange); }
+.start .facts { font-size: 15.5px; }
+.start .cta-row { justify-content: flex-start; }
+@media (max-width: 860px) { .start { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--line-faint); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; align-items: center; padding-block: 30px; }
+footer .wordmark { font-size: 18px; }
+footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-spacing: 0.06em; }
+
+/* build it yourself, stack, installer */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: st; }
+.steps li { position: relative; padding: 22px 0 22px 64px; border-top: 1px solid var(--line-faint); counter-increment: st; min-width: 0; }
+.steps li:last-child { border-bottom: 1px solid var(--line-faint); }
+.steps li::before { content: counter(st); position: absolute; left: 0; top: 22px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--slate); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--orange-pale); background: var(--bg); }
+.steps h3 { font-size: 20px; color: var(--text); }
+.steps p { margin-top: 8px; font-size: 15.5px; color: var(--text-dim); max-width: 64ch; }
+.steps code, .stack code, .two-col code, .note code { font-family: var(--mono); font-size: 0.86em; color: var(--tan); overflow-wrap: anywhere; }
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; align-items: start; }
+@media (max-width: 860px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+.block-title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--orange-pale); margin-bottom: 18px; }
+.stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line-faint); }
+.stack li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 22px; padding: 16px 0; border-bottom: 1px solid var(--line-faint); align-items: baseline; min-width: 0; }
+.stack b { font-weight: 400; font-family: var(--mono); font-size: 13px; color: var(--text); }
+.stack span { font-size: 15px; color: var(--text-dim); }
+@media (max-width: 520px) { .stack li { grid-template-columns: 1fr; } }
+.ports { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 18px; }
+.ports span { font-family: var(--mono); font-size: 11.5px; color: var(--tan); border: 1px solid var(--line); border-radius: 2px; padding: 5px 10px; }
+.ports span i { font-style: normal; color: var(--text); }
+.flow { list-style: none; margin: 0 0 clamp(36px, 5vw, 56px); padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: relative; }
+.flow::before { content: ""; position: absolute; left: 7px; right: 0; top: 7px; border-top: 1px solid var(--line); }
+.flow li { position: relative; padding: 30px 14px 0 0; min-width: 0; }
+.flow li::before { content: ""; position: absolute; left: 0; top: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--slate-dim); box-shadow: 0 0 0 2px #2b3138, 0 0 0 6px var(--bg); }
+.flow li:last-child::before { background: var(--orange-lit); box-shadow: 0 0 0 2px #3d1f10, 0 0 0 6px var(--bg); }
+.flow h3 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange-pale); }
+.flow p { margin-top: 8px; font-size: 14px; color: var(--text-dim); line-height: 1.5; }
+@media (max-width: 980px) {
+  .flow { grid-template-columns: 1fr; gap: 26px; }
+  .flow::before { left: 7px; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 1px solid var(--line); }
+  .flow li { padding: 0 0 0 38px; }
+}
+.note { margin-top: 28px; font-size: 14px; line-height: 1.7; color: var(--tan); border-left: 1px solid var(--orange-soft); padding-left: 16px; max-width: 80ch; }
+.start-min { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px 64px; align-items: center; }
+@media (max-width: 860px) { .start-min { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- scroll motion ----------
+   Only active when the script adds .js to <html> and motion is allowed. State is shown by light
+   and by lines drawing, never by bounce. Without the script everything is simply visible. */
+.rail { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .rv { opacity: 0; transform: translateY(22px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: var(--d, 0s); }
+  .js .rv.in { opacity: 1; transform: none; }
+
+  /* pillars: the line draws across, then each node lights */
+  .js .pillars::before { transform: scaleX(0); transform-origin: left center; transition: transform 1.5s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .js .pillars.in::before { transform: scaleX(1); }
+  .js .pillar::before { background: var(--slate-dim); box-shadow: 0 0 0 2px #2b3138, 0 0 0 6px var(--bg); transition: background 0.6s ease, box-shadow 0.6s ease; transition-delay: calc(var(--d, 0s) + 0.25s); }
+  .js .pillar.in::before { background: var(--orange-lit); box-shadow: 0 0 0 2px #3d1f10, 0 0 0 6px var(--bg), 0 0 22px 4px rgba(210, 105, 47, 0.35); }
+
+  /* tool diagrams: the live path draws, then the nodes light */
+  .js .tool .live { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s ease 0.25s; }
+  .js .tool.in .live { stroke-dashoffset: 0; }
+  .js .tool .lit { opacity: 0.25; transition: opacity 0.5s ease; }
+  .js .tool.in .lit { opacity: 1; }
+  .js .tool .lit:nth-of-type(1) { transition-delay: 0.3s; }
+  .js .tool .lit:nth-of-type(2) { transition-delay: 0.8s; }
+  .js .tool .lit:nth-of-type(3) { transition-delay: 1.3s; }
+  .js .tool .facts li { opacity: 0; transform: translateX(14px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .js .tool.in .facts li { opacity: 1; transform: none; }
+  .js .tool.in .facts li:nth-child(1) { transition-delay: 0.35s; }
+  .js .tool.in .facts li:nth-child(2) { transition-delay: 0.55s; }
+  .js .tool.in .facts li:nth-child(3) { transition-delay: 0.75s; }
+
+  /* screenshots: the frame settles as it scrolls, callouts trace in one after another */
+  .js .frame { transform: translateY(var(--py, 0px)) scale(var(--ps, 1)); transform-origin: center top; will-change: transform; }
+  .js .call::before { transform: scale(0); transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); transition-delay: var(--cd, 0.5s); }
+  .js .call::after { transform: scaleX(0); transition: transform 0.45s ease; transition-delay: calc(var(--cd, 0.5s) + 0.3s); }
+  .js .call.r::after { transform-origin: left center; }
+  .js .call.l::after { transform-origin: right center; }
+  .js .call span { opacity: 0; transition: opacity 0.5s ease; transition-delay: calc(var(--cd, 0.5s) + 0.6s); }
+  .js .shot.in .call::before { transform: scale(1); }
+  .js .shot.in .call::after { transform: scaleX(1); }
+  .js .shot.in .call span { opacity: 1; }
+
+  /* use cases and benchmarks: lines draw, nodes arrive in order */
+  .js .uses { border-top-color: transparent; position: relative; }
+  .js .uses::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; border-top: 1px solid var(--line); transform: scaleX(0); transform-origin: left center; transition: transform 1.6s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .js .uses.in::before { transform: scaleX(1); }
+  .js .use::before { transform: scale(0); transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1); transition-delay: calc(var(--d, 0s) + 0.2s); }
+  .js .use.in::before { transform: scale(1); }
+  .js .slot .bar { transform: scaleX(0); transform-origin: left center; transition: transform 1.2s ease; transition-delay: calc(var(--d, 0s) + 0.4s); }
+  .js .slot.in .bar { transform: scaleX(1); }
+
+  /* installer flow: the line draws, then each stage lights */
+  .js .flow::before { transform: scaleX(0); transform-origin: left center; transition: transform 1.6s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .js .flow.in::before { transform: scaleX(1); }
+  .js .flow li::before { transition: background 0.5s ease, box-shadow 0.5s ease; transition-delay: calc(var(--d, 0s) + 0.3s); }
+  .js .flow li.in:not(:last-child)::before { background: var(--slate-soft); }
+
+  /* progress rail: one lit node travels down a thin line with a tick per section */
+  @media (min-width: 1280px) {
+    .js .rail { display: block; position: fixed; z-index: 5; left: max(26px, env(safe-area-inset-left, 0px)); top: 22vh; height: 56vh; width: 1px; background: var(--line-faint); opacity: 0; transition: opacity 0.6s ease; }
+    .js .rail.on { opacity: 1; }
+    .rail i { position: absolute; left: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--bg); border: 1px solid var(--slate); transition: border-color 0.4s, background 0.4s; }
+    .rail i.past { border-color: var(--orange-soft); background: var(--orange-soft); }
+    .rail b { position: absolute; left: -5px; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--orange-lit); box-shadow: 0 0 0 2px #3d1f10, 0 0 16px 3px rgba(210, 105, 47, 0.4); transform: translateY(var(--ry, 0px)); will-change: transform; }
+    .rail span { position: absolute; left: 16px; top: -7px; transform: translateY(var(--ry, 0px)); font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tan); white-space: nowrap; }
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="hero" id="top">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="top">
+    <div class="wrap">
+      <a class="wordmark" href="#top">gestalt<b>OS</b></a>
+      <nav aria-label="Sections">
+        <a class="opt" href="#tools">Tools</a>
+        <a class="opt" href="#uses">Use cases</a>
+        <a class="opt" href="#build">Build it</a>
+        <a class="opt" href="#installer">Installer</a>
+        <a href="https://github.com/Gestalt-System-Design/gestaltos.org">GitHub</a>
+      </nav>
+    </div>
+  </div>
+  <div class="statusbox" aria-hidden="true">
+    STATUS: <b class="o">ALPHA</b><br>
+    LICENSE: <b>GPL-3.0</b><br>
+    ENGINES: <b>3 flagship</b><br>
+    MODEL TOKENS / TICKET OP: <b>0</b>
+  </div>
+  <div class="wrap">
+    <h1>gestalt<em>OS</em></h1>
+    <p class="tagline">Lean agentic systems</p>
+    <p class="triad">QUALITY <i>·</i> EFFICIENCY <i>·</i> CONTROL</p>
+    <p class="lede">You bring the problem, the starting resources and what success looks like. gestaltOS plans the work, hands each small job to a focused agent with exactly the context it needs, and shows you every step.</p>
+    <div class="cta-row">
+      <a class="btn" href="https://github.com/Gestalt-System-Design/gestaltos.org">Get the alpha on GitHub</a>
+      <a class="link" href="#pillars">How it works</a>
+    </div>
+  </div>
+</header>
+
+<div class="rail" id="rail" aria-hidden="true"><b></b><span></span></div>
+
+<main>
+
+<section id="pillars">
+  <div class="wrap">
+    <div class="pillars" data-in>
+      <div class="pillar rv" data-in style="--d:0s">
+        <h3>Quality</h3>
+        <p class="claim">Every agent starts with the right page open.</p>
+        <p class="how">Each job is given to a short-lived specialist with a small, exact brief: the procedure, the earlier results it depends on, and the success criteria. Nothing else competes for its attention.</p>
+        <p class="via">via context-builder</p>
+      </div>
+      <div class="pillar rv" data-in style="--d:0.3s">
+        <h3>Efficiency</h3>
+        <p class="claim">Tokens go to the work, not the bookkeeping.</p>
+        <p class="how">Routing, tracking and hand-offs are plain rules, not model calls. Agents search a catalogue of your material and open only what matters, so small local models can carry real projects.</p>
+        <p class="via">via ticket-engine + catalogue-engine</p>
+      </div>
+      <div class="pillar rv" data-in style="--d:0.6s">
+        <h3>Control</h3>
+        <p class="claim">The plan lives outside the model.</p>
+        <p class="how">Work is held in tickets with declared state, dependencies and criteria. The same input takes the same route every time, and you can watch each agent, its tokens and its stalls as they happen.</p>
+        <p class="via">via ticket-engine + orchestrator view</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="tools">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="label">The flagship tools</p>
+      <h2>Three engines. Each one works on its own.</h2>
+      <p>gestaltOS is a suite of small, standalone tools that talk to each other only through MCP. Use the whole stack, or lift one engine into the harness you already run.</p>
+    </div>
+
+    <div class="tools">
+      <article class="tool rv" data-in>
+        <svg viewBox="0 0 200 120" role="img" aria-label="Many faint points, a few lit and linked">
+          <g fill="#46525f">
+            <circle cx="20" cy="24" r="3"/><circle cx="52" cy="14" r="3"/><circle cx="84" cy="26" r="3"/><circle cx="118" cy="12" r="3"/><circle cx="150" cy="24" r="3"/><circle cx="182" cy="16" r="3"/>
+            <circle cx="16" cy="60" r="3"/><circle cx="80" cy="66" r="3"/><circle cx="146" cy="58" r="3"/><circle cx="184" cy="64" r="3"/>
+            <circle cx="24" cy="100" r="3"/><circle cx="58" cy="106" r="3"/><circle cx="92" cy="98" r="3"/><circle cx="160" cy="104" r="3"/><circle cx="186" cy="98" r="3"/>
+          </g>
+          <g stroke="#586673" stroke-opacity=".45" stroke-width="1" fill="none">
+            <path d="M20 24 52 14 84 26 118 12 150 24 182 16M16 60 20 24M80 66 84 26M146 58 150 24M24 100 58 106 92 98M160 104 186 98 184 64"/>
+          </g>
+          <g stroke="#c0612e" stroke-width="1.6" fill="none"><path class="live" pathLength="1" d="M46 58 114 56 128 96"/></g>
+          <g fill="#d2692f" stroke="#3d1f10" stroke-width="2">
+            <circle class="lit" cx="46" cy="58" r="7"/><circle class="lit" cx="114" cy="56" r="9"/><circle class="lit" cx="128" cy="96" r="7"/>
+          </g>
+          <circle cx="114" cy="56" r="3" fill="#ffd9b8"/>
+          <text x="126" y="48" font-family="JetBrains Mono, monospace" font-size="8" fill="#8a837b">hit 0.91</text>
+        </svg>
+        <div>
+          <h3>catalogue-engine <small>Find, do not read</small></h3>
+          <p class="promise">Indexes a large codebase or document set once, so agents look things up instead of reading everything.</p>
+        </div>
+        <ul class="facts">
+          <li>A searchable index of your repo or corpus that any agent can query.</li>
+          <li>Answers point at the file to open, which keeps each agent's context small.</li>
+          <li>Feeds the rest of the stack through the same MCP shape as every other engine.</li>
+        </ul>
+      </article>
+
+      <article class="tool rv" data-in>
+        <svg viewBox="0 0 200 120" role="img" aria-label="Tickets in lanes joined by dependency arrows">
+          <g stroke="#586673" stroke-opacity=".35" stroke-width="1"><path d="M0 30H200M0 62H200M0 94H200"/></g>
+          <g stroke="#586673" stroke-width="1.2" fill="none"><path d="M30 30 88 62M88 62 150 30M88 62 150 94"/></g>
+          <g stroke="#c0612e" stroke-width="1.6" fill="none"><path class="live" pathLength="1" d="M30 30 88 62 150 94"/></g>
+          <circle cx="30" cy="30" r="7" fill="#586673" stroke="#2b3138" stroke-width="2"/>
+          <circle class="lit" cx="88" cy="62" r="9" fill="#d2692f" stroke="#3d1f10" stroke-width="2"/>
+          <circle cx="88" cy="62" r="3" fill="#ffd9b8"/>
+          <circle class="lit" cx="150" cy="94" r="7" fill="#893f1a" stroke="#3d1f10" stroke-width="2"/>
+          <circle cx="150" cy="30" r="7" fill="#21201b" stroke="#586673" stroke-width="1.5"/>
+          <g font-family="JetBrains Mono, monospace" font-size="8" fill="#8a837b">
+            <text x="14" y="16">done</text><text x="100" y="58">in progress</text><text x="134" y="112">queued</text>
+          </g>
+        </svg>
+        <div>
+          <h3>ticket-engine <small>The plan, outside the model</small></h3>
+          <p class="promise">Tracks and routes long-running work with plain rules, so no agent has to carry the plan in its head.</p>
+        </div>
+        <ul class="facts">
+          <li>Zero model tokens per operation. Bookkeeping is rules, not agent work.</li>
+          <li>Tickets are Markdown files with typed fields. State is declared, never guessed.</li>
+          <li>Dependencies, claims and hand-offs, with every routing decision logged.</li>
+        </ul>
+      </article>
+
+      <article class="tool rv" data-in>
+        <svg viewBox="0 0 200 120" role="img" aria-label="Several sources converge into one small brief">
+          <g stroke="#586673" stroke-width="1.1" stroke-opacity=".7" fill="none">
+            <path d="M22 18 120 60M18 48 120 60M22 78 120 60M30 106 120 60"/>
+          </g>
+          <g fill="#586673" stroke="#2b3138" stroke-width="2">
+            <circle cx="22" cy="18" r="5"/><circle cx="18" cy="48" r="5"/><circle cx="22" cy="78" r="5"/><circle cx="30" cy="106" r="5"/>
+          </g>
+          <path class="live" pathLength="1" d="M120 60H178" stroke="#c0612e" stroke-width="1.6"/>
+          <circle class="lit" cx="120" cy="60" r="10" fill="#d2692f" stroke="#3d1f10" stroke-width="2"/>
+          <circle cx="120" cy="60" r="3.5" fill="#ffd9b8"/>
+          <circle class="lit" cx="178" cy="60" r="6" fill="#893f1a" stroke="#3d1f10" stroke-width="2"/>
+          <g font-family="JetBrains Mono, monospace" font-size="8" fill="#8a837b">
+            <text x="32" y="15">ticket</text><text x="28" y="45">procedure</text><text x="32" y="82">hand-offs</text><text x="40" y="110">references</text>
+            <text x="104" y="40">2-4k tok</text><text x="164" y="80">agent</text>
+          </g>
+        </svg>
+        <div>
+          <h3>context-builder <small>One call, one exact brief</small></h3>
+          <p class="promise">Turns a ticket into a ready-to-run brief for a specialist agent, sized to fit a small context window.</p>
+        </div>
+        <ul class="facts">
+          <li>One call, <code>context_build(ticket_id)</code>, returns the full prompt to start the agent with.</li>
+          <li>A task brief lands at about 2,000 to 4,000 tokens.</li>
+          <li>Trims in a fixed order when over budget, and never drops the success criteria.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="screens">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="label">See it run</p>
+      <h2>Every agent on one map.</h2>
+      <p>The gestaltOS app is a native desktop suite for setting up, watching and steering the stack. Two views from the current alpha build.</p>
+    </div>
+    <div class="screens">
+      <figure class="shot rv" data-in>
+        <div class="frame">
+          <img src="assets/orchestrator.png" width="1280" height="800" loading="lazy" alt="The Orchestrator view: an orchestrator node at the centre, four sessions around it, and their sub-agents with live token rates.">
+          <div class="call r" style="left:68.5%;top:32%;--cd:0.5s"><span>session</span></div>
+          <div class="call l" style="left:55%;top:86.5%;--cd:1.2s"><span>sub-agent, live token rate</span></div>
+        </div>
+        <figcaption>
+          <strong>Orchestrator view</strong>
+          <span>The orchestrator, its sessions and their sub-agents as a live graph. Activity, token rate and stalls sit right on the nodes.</span>
+        </figcaption>
+      </figure>
+      <figure class="shot rv" data-in>
+        <div class="frame">
+          <img src="assets/ticket-crosslink.png" width="1280" height="800" loading="lazy" alt="A selected sub-agent with a side panel showing its ticket, lineage, tokens, cache and tool calls.">
+          <div class="call l" style="left:68%;top:27.7%;--cd:0.5s"><span>the ticket this agent is working</span></div>
+          <div class="call l" style="left:68%;top:50.7%;--cd:1.2s"><span>spend so far</span></div>
+        </div>
+        <figcaption>
+          <strong>From agent to ticket</strong>
+          <span>Select any agent to see which ticket it holds, where it sits in the chain, what it has spent, and the exact reason a tool call failed.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="uses">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="label">Use it for</p>
+      <h2>Not only for code.</h2>
+      <p>Anything that is too large for one conversation and too important to leave untracked.</p>
+    </div>
+    <div class="uses" data-in>
+      <div class="use rv" data-in style="--d:0.00s">
+        <h3>Research</h3>
+        <p>Split a question across focused agents, each with its own sources.</p>
+        <p class="gain">A traceable answer</p>
+      </div>
+      <div class="use rv" data-in style="--d:0.14s">
+        <h3>Large repos</h3>
+        <p>Agents query a catalogue of the codebase and open only the files that matter.</p>
+        <p class="gain">Small contexts, big code</p>
+      </div>
+      <div class="use rv" data-in style="--d:0.28s">
+        <h3>Ideation</h3>
+        <p>Run several lines of thinking side by side and keep each one's result.</p>
+        <p class="gain">No lost threads</p>
+      </div>
+      <div class="use rv" data-in style="--d:0.42s">
+        <h3>Design</h3>
+        <p>Specs, decisions and open questions stay linked from first idea to result.</p>
+        <p class="gain">One record of why</p>
+      </div>
+      <div class="use rv" data-in style="--d:0.56s">
+        <h3>Coding</h3>
+        <p>A ticket goes in, a tested change comes out, and every step is visible.</p>
+        <p class="gain">Repeatable delivery</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="benchmarks">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="label">Benchmarks</p>
+      <h2>Numbers arrive with the alpha.</h2>
+      <p>We are measuring gestaltOS against other agent harnesses on the same tasks and the same model. Results and the method will be published here.</p>
+    </div>
+    <div class="bench">
+      <div class="slot rv" data-in style="--d:0.00s">
+        <p class="val">--</p>
+        <h3>Tokens per finished task</h3>
+        <p>How much model work one completed job costs, end to end.</p>
+        <div class="bar"></div>
+        <p class="label">Pending</p>
+      </div>
+      <div class="slot rv" data-in style="--d:0.16s">
+        <p class="val">--</p>
+        <h3>Run-to-run consistency</h3>
+        <p>How often the same input takes the same route to the same result.</p>
+        <div class="bar"></div>
+        <p class="label">Pending</p>
+      </div>
+      <div class="slot rv" data-in style="--d:0.32s">
+        <p class="val">--</p>
+        <h3>Task success rate</h3>
+        <p>Share of jobs that meet their stated success criteria without a retry.</p>
+        <div class="bar"></div>
+        <p class="label">Pending</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="perks">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="label">Also in the suite</p>
+      <h2>And the rest comes along.</h2>
+    </div>
+    <div class="perks">
+      <div class="perk rv" style="--d:0.00s">
+        <h3>Orchestrator viewer</h3>
+        <p>The live agent graph as its own general-purpose tool. It runs standalone or inside gestaltOS.</p>
+      </div>
+      <div class="perk rv" style="--d:0.16s">
+        <h3>Halo dashboard</h3>
+        <p>Stats and mode switching for a local model box, so you can see what the hardware is doing.</p>
+      </div>
+      <div class="perk rv" style="--d:0.32s">
+        <h3>PicoClaw pack</h3>
+        <p>A lightweight agent loop, set up to delegate through tickets and exact briefs by default.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="build">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="label">Build it yourself</p>
+      <h2>Take the engines you want and wire them up.</h2>
+      <p>Every engine is plain Python 3.11+ using only the standard library, listens on your own machine, and has its own README with the settings and a run command. Nothing here needs the desktop app.</p>
+    </div>
+    <div class="two-col">
+      <div class="rv">
+        <ol class="steps">
+          <li>
+            <h3>Clone the repository</h3>
+            <p>One repo holds the engines, the desktop app, the PicoClaw patches and the docs. <code>docs/GESTALT-OS-GUIDE.md</code> is the map of how they call each other.</p>
+          </li>
+          <li>
+            <h3>Run the engines you want</h3>
+            <p>Start with ticket-engine and context-builder, then add the rest as you need them. Engines talk to each other only through MCP tools, never to each other's data.</p>
+          </li>
+          <li>
+            <h3>Put LiteLLM in front of your models</h3>
+            <p>All model traffic goes through it, local or cloud. Write its model list, and give each agent its own key.</p>
+          </li>
+          <li>
+            <h3>Add your tokens</h3>
+            <p>One file, <code>~/.config/gestaltos/tokens</code>, with <code>chmod 600</code>. Agents never write to it.</p>
+          </li>
+          <li>
+            <h3>Build and start PicoClaw</h3>
+            <p>The patched agent loop runs in a rootless container with health on port 18790.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="rv" style="--d:0.15s">
+        <div class="term">
+          <div class="bar"><span class="label">Terminal</span></div>
+<pre><span class="c"># 1. get the code</span>
+<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltos.org.git
+<span class="p">$ </span>cd gestaltos.org
+
+<span class="c"># 2. try an engine on its own</span>
+<span class="p">$ </span>cd ticket-engine &amp;&amp; pip install .
+<span class="p">$ </span>cp -r examples/instance ~/my-tickets
+<span class="p">$ </span>export TICKET_ENGINE_HOME=~/my-tickets
+<span class="p">$ </span>ticket-engine create "[Coder] Fix the login redirect"
+
+<span class="c"># 5. the agent loop</span>
+<span class="p">$ </span>cd ../gestaltos/picoclaw
+<span class="p">$ </span>./build.sh &amp;&amp; ./run.sh</pre>
+        </div>
+        <p class="block-title" style="margin-top:34px">Default ports, all on 127.0.0.1</p>
+        <div class="ports">
+          <span>ticket-engine <i>38430</i></span>
+          <span>context-builder <i>38442</i></span>
+          <span>skill-handler <i>38450</i></span>
+          <span>laya-trainer <i>38460</i></span>
+          <span>resource-engine <i>38470</i></span>
+          <span>kv-observer <i>38490</i></span>
+          <span>PicoClaw <i>18790</i></span>
+          <span>LiteLLM <i>4000</i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:clamp(56px, 8vw, 96px)">
+      <div class="rv">
+        <p class="block-title">Built on third-party tools</p>
+        <h3 style="font-size:26px;margin-bottom:14px">gestaltOS leans on a few established projects, and says so.</h3>
+        <p style="color:var(--text-dim);max-width:52ch">They are not hidden behind our own names. If you build it yourself, you install and run these directly. LiteLLM and Tailscale are core to how the agent works.</p>
+      </div>
+      <div class="rv" style="--d:0.15s">
+        <p class="block-title">Core</p>
+        <ul class="stack">
+          <li><b>LiteLLM</b><span>The model gateway. All model traffic goes through it, with per-agent keys, spend tracking and one place to swap models. It needs a Postgres database.</span></li>
+          <li><b>Tailscale</b><span>The private network that links your machines, model boxes and remote agents. It is not set up for you: install it, then run <code>sudo tailscale up</code> once to sign in.</span></li>
+          <li><b>PicoClaw</b><span>The open-source agent loop gestaltOS runs. We keep a patched fork, <code>IVHM/picoclaw-gestaltOS</code>, that adds the delegation guard and the activity events the viewer reads.</span></li>
+          <li><b>Podman</b><span>Runs PicoClaw in a rootless container with no host socket.</span></li>
+          <li><b>systemd</b><span>Keeps the engines running as user services on Linux.</span></li>
+        </ul>
+        <p class="block-title" style="margin-top:34px">Optional</p>
+        <ul class="stack">
+          <li><b>Open-weight models</b><span>Qwen3, Gemma, GPT-OSS, and the embedding models embeddinggemma and nomic-embed-text, served locally.</span></li>
+          <li><b>llama.cpp</b><span>Serves those models on your own graphics card, through Vulkan or CUDA.</span></li>
+          <li><b>Cloud providers</b><span>Anthropic, OpenAI, Google Gemini, OpenRouter, Mistral and QwenCloud, reached through LiteLLM with your own keys.</span></li>
+          <li><b>LanceDB</b><span>The code index behind the catalogue and the memory layer.</span></li>
+          <li><b>Halo box</b><span>An AMD Strix Halo machine you reach over SSH to serve bigger local models.</span></li>
+          <li><b>Godot</b><span>The open-source engine the desktop app is built with.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="installer">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="label">The all-in-one installer</p>
+      <h2>Prefer not to wire it by hand? Walk through it.</h2>
+      <p>The installer follows the same steps as above. It looks at your machine, sizes the models to fit, shows you the exact plan, and runs only what you approve.</p>
+    </div>
+    <ol class="flow" data-in>
+      <li class="rv" data-in style="--d:0s"><h3>Welcome</h3><p>What gets set up, and what stays yours.</p></li>
+      <li class="rv" data-in style="--d:0.1s"><h3>Machine</h3><p>Reads your memory, graphics card, disk, podman and Tailscale with a few read-only checks.</p></li>
+      <li class="rv" data-in style="--d:0.2s"><h3>Headroom</h3><p>You choose how much memory each part keeps free. Models get the rest.</p></li>
+      <li class="rv" data-in style="--d:0.3s"><h3>Models</h3><p>Picks open-weight models that fit what is left, or lets you choose your own. Run them here or use hosted only.</p></li>
+      <li class="rv" data-in style="--d:0.4s"><h3>Providers</h3><p>Add cloud providers with your own keys, for hosted models or as a fallback.</p></li>
+      <li class="rv" data-in style="--d:0.5s"><h3>Plan</h3><p>Every step as a plain command. Save it, read it, then press Run install.</p></li>
+    </ol>
+    <div class="two-col">
+      <div class="rv">
+        <p class="block-title">What the installer runs for you</p>
+        <ul class="facts">
+          <li>Installs the seven engines as services in your own account, pointing at your clone.</li>
+          <li>Installs LiteLLM in its own Python environment, with a config for the models you picked and a generated key.</li>
+          <li>Downloads the models you picked and serves them with llama.cpp on your own machine, or skips that and routes LiteLLM to hosted providers.</li>
+          <li>Installs Postgres for LiteLLM as a rootless container, with a generated password.</li>
+          <li>Installs the Laya decision server in its own Python environment.</li>
+          <li>Installs podman and Tailscale if they are missing, and signs you in to Tailscale. These need administrator rights, so each one shows its command and asks for your password first.</li>
+          <li>Builds and starts PicoClaw in a rootless container, starts everything, and checks that it all answers before it says it is done.</li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:0.15s">
+        <p class="block-title">What stays yours</p>
+        <ul class="facts">
+          <li>Models you type in by name. The installer only downloads models it knows a source for.</li>
+          <li>Your cloud provider keys, if you add providers.</li>
+          <li>Tokens for the other engines. They start open on your own machine only. The skill handler gets its tokens from the installer.</li>
+          <li>Signing in to JEV or connecting a Halo box, if you use them.</li>
+          <li>Anything you already set up. The installer keeps existing services, settings and configs as they are.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note rv">Safe by construction: every step is a plain command shown before it runs, containers are rootless and not privileged, and ports stay on your own machine. Only a short fixed list of commands may ask for administrator rights. The one script involved is Tailscale's own installer, which is downloaded first so you can read it. This is an alpha. The model picks are first guesses that we are still tuning.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="start">
+  <div class="wrap">
+    <div class="start-min">
+      <div class="rv">
+        <p class="label">Get started</p>
+        <h2 style="font-size:clamp(28px,4vw,42px);line-height:1.15;font-weight:200;margin-top:14px">The alpha is the repository.</h2>
+        <p style="margin-top:14px;color:var(--text-dim);max-width:46ch">No sign-up and no waiting list. Clone it, then build it yourself or use the installer. It is free software under GPL-3.0.</p>
+        <div class="cta-row" style="margin-top:30px;justify-content:flex-start">
+          <a class="btn" href="https://github.com/Gestalt-System-Design/gestaltos.org">Open the repository</a>
+        </div>
+      </div>
+      <div class="term rv" style="--d:0.15s">
+        <div class="bar">
+          <span class="label">Terminal</span>
+          <button class="copy" id="copy" type="button">Copy</button>
+        </div>
+<pre id="cmd"><span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltos.org.git
+<span class="p">$ </span>cd gestaltos.org</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="wordmark" href="#top">gestalt<b>OS</b></a>
+    <p>LEAN AGENTIC SYSTEMS · ALPHA · GPL-3.0</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Rabbit mark: node centres and lines traced from the reference (same data as the app's start screen).
+  var N = [[590,102],[560,113],[631,166],[482,170],[614,171],[650,186],[434,187],[605,190],[575,194],[424,201],[485,207],[676,207],[665,221],[635,222],[474,234],[385,236],[418,240],[577,250],[381,258],[437,263],[619,264],[386,267],[619,276],[595,280],[337,282],[692,295],[330,296],[687,300],[361,314],[348,319],[670,320],[663,324],[596,127],[578,146],[652,275],[653,285],[354,305]];
+  var STRONG = [1,32,1,33,3,6,3,8,4,33,5,13,8,17,12,13,13,20,14,19,15,16,15,18,15,24,17,23,18,36,19,21,20,34,21,28,22,35,25,34,27,35];
+  var WEAK = [0,2,0,32,1,4,2,7,2,13,2,32,3,10,3,16,3,17,3,19,4,5,4,13,4,32,5,11,5,12,6,8,6,10,6,14,6,16,6,19,7,8,7,12,7,13,7,17,7,20,7,23,8,10,8,11,8,13,8,14,8,20,8,23,9,16,10,14,10,16,10,17,10,19,11,13,13,14,13,17,13,23,14,16,14,17,15,19,16,18,16,19,17,20,17,31,18,19,18,24,18,26,18,28,20,23,20,31,21,36,22,23,22,30,22,34,23,30];
+  var FACETS = [0,2,32,1,4,32,1,4,33,2,7,13,3,6,8,3,6,10,3,6,16,3,6,19,3,8,10,3,8,17,3,10,16,3,10,17,3,10,19,3,16,19,4,5,13,5,11,13,5,12,13,6,8,10,6,8,14,6,10,14,6,10,16,6,10,19,6,14,16,6,14,19,6,16,19,7,8,13,7,8,17,7,8,20,7,8,23,7,12,13,7,13,17,7,13,20,7,13,23,7,17,20,7,17,23,7,20,23,8,10,14,8,10,17,8,11,13,8,13,14,8,13,17,8,13,20,8,13,23,8,14,17,8,17,20,8,17,23,8,20,23,10,14,16,10,14,17,10,14,19,10,16,19,13,14,17,13,17,20,13,17,23,13,20,23,14,16,19,15,16,18,15,16,19,15,18,19,15,18,24,16,18,19,17,20,23,17,20,31,22,23,30];
+  var TIPS = { 0: [0.5, -1], 1: [-0.45, -1], 11: [1, 0], 25: [1, 0.45], 31: [0.8, 0.7], 26: [-1, 0.4], 29: [-1, 0.5], 8: [1, -0.3], 10: [-1, -0.2] };
+  var LABELS = { 3: "d:1.4pt", 5: "d:7.2pt", 10: "θ:12°", 17: "d:0.6pt", 0: "d:4.1pt", 15: "d:2.3pt" };
+  var CX = 511, CY = 213, RW = 362;
+
+  var cv = document.getElementById("net"), ctx = cv.getContext("2d");
+  var bg = document.getElementById("bg"), bx = bg.getContext("2d"), BW = 0, BH = 0;
+  var hero = cv.parentElement, h1 = hero.querySelector("h1");
+  var W = 0, H = 0, dpr = 1, blue = [], t0 = performance.now();
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var seed = 20261112;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+  function build() {
+    var r = hero.getBoundingClientRect();
+    W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    BW = window.innerWidth; BH = window.innerHeight;
+    bg.width = Math.round(BW * dpr); bg.height = Math.round(BH * dpr);
+    var count = Math.round(Math.min(90, Math.max(26, BW * BH / 15000)));
+    seed = 20261112; blue = [];
+    for (var i = 0; i < count; i++) {
+      var a = rnd() * Math.PI * 2, s = 3 + rnd() * 5;
+      blue.push({ x: rnd() * BW, y: rnd() * BH, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        id: rnd() < 0.2 ? "N." + Math.floor(rnd() * 99) : "", z: 0.12 + rnd() * 0.3 });
+    }
+  }
+
+  function draw(now) {
+    var t = still ? 0 : (now - t0) / 1000, sy = still ? 0 : window.scrollY;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // drifting slate network: a fixed full-page layer behind every section. It is brightest
+    // behind the hero and dims once the reading sections scroll over it.
+    bx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bx.clearRect(0, 0, BW, BH);
+    bx.globalAlpha = 1 - 0.5 * Math.max(0, Math.min(1, sy / Math.max(1, H * 0.8)));
+    var link = Math.max(110, Math.min(170, BW * 0.13)), pts = [];
+    for (var i = 0; i < blue.length; i++) {
+      var b = blue[i];
+      var x = ((b.x + b.vx * t) % BW + BW) % BW, y = ((b.y + b.vy * t - sy * b.z) % BH + BH) % BH;
+      pts.push([x, y, b.id]);
+    }
+    bx.lineWidth = 1;
+    for (i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
+      var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d = Math.sqrt(dx * dx + dy * dy);
+      if (d < link) {
+        bx.strokeStyle = "rgba(88,102,115," + (0.8 * (1 - d / link)).toFixed(3) + ")";
+        bx.beginPath(); bx.moveTo(pts[i][0], pts[i][1]); bx.lineTo(pts[j][0], pts[j][1]); bx.stroke();
+      }
+    }
+    bx.font = "10px 'JetBrains Mono', 'DejaVu Sans Mono', monospace";
+    for (i = 0; i < pts.length; i++) {
+      bx.fillStyle = "rgba(104,120,135,1)";
+      bx.beginPath(); bx.arc(pts[i][0], pts[i][1], 2.8, 0, 6.2832); bx.fill();
+      if (pts[i][2]) {
+        bx.fillStyle = "rgba(125,135,147,0.6)";
+        bx.fillText(pts[i][2] + " [" + Math.round(pts[i][0]) + "," + Math.round(pts[i][1]) + "]", pts[i][0] + 8, pts[i][1] - 6);
+      }
+    }
+
+    // soft shade so the text below the mark stays readable
+    var hy = h1.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+    var g = ctx.createLinearGradient(0, hy - 60, 0, H);
+    g.addColorStop(0, "rgba(33,32,27,0)"); g.addColorStop(0.22, "rgba(33,32,27,0.62)"); g.addColorStop(0.8, "rgba(33,32,27,0.62)"); g.addColorStop(1, "rgba(33,32,27,0.3)");
+    ctx.fillStyle = g; ctx.fillRect(0, hy - 60, W, H - hy + 60);
+
+    // static rabbit, centred above the headline
+    var top = 84, room = hy - top - 34;
+    var sc = Math.min((W - 60) / RW, room / 224, 1.9);
+    var ox = W / 2, oy = top + room / 2;
+    function P(k) { return [ox + (N[k][0] - CX) * sc, oy + (N[k][1] - CY) * sc]; }
+    var a, b2, c;
+    ctx.fillStyle = "rgba(192,97,46,0.05)";
+    for (i = 0; i < FACETS.length; i += 3) {
+      a = P(FACETS[i]); b2 = P(FACETS[i + 1]); c = P(FACETS[i + 2]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(c[0], c[1]); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(210,128,84,0.36)"; ctx.lineWidth = 1;
+    for (i = 0; i < WEAK.length; i += 2) { a = P(WEAK[i]); b2 = P(WEAK[i + 1]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(224,140,96,0.95)"; ctx.lineWidth = Math.max(1.6, sc * 1.25);
+    for (i = 0; i < STRONG.length; i += 2) { a = P(STRONG[i]); b2 = P(STRONG[i + 1]); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); }
+    // short vector arrows from the extremities
+    ctx.strokeStyle = "rgba(190,184,172,0.8)"; ctx.fillStyle = "rgba(190,184,172,0.8)"; ctx.lineWidth = 1.4;
+    for (var k in TIPS) {
+      a = P(+k); var v = TIPS[k], L = Math.sqrt(v[0] * v[0] + v[1] * v[1]), ux = v[0] / L, uy = v[1] / L;
+      var s0 = 9 * sc * 0.8, s1 = 26 * sc * 0.8, ex = a[0] + ux * s1, ey = a[1] + uy * s1;
+      ctx.beginPath(); ctx.moveTo(a[0] + ux * s0, a[1] + uy * s0); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex + ux * 5, ey + uy * 5); ctx.lineTo(ex - uy * 3.4, ey + ux * 3.4); ctx.lineTo(ex + uy * 3.4, ey - ux * 3.4); ctx.closePath(); ctx.fill();
+    }
+    var rad = Math.max(4.2, 5.4 * sc * 0.8);
+    for (i = 0; i < N.length; i++) {
+      a = P(i);
+      ctx.fillStyle = "#d2692f"; ctx.strokeStyle = "#3d1f10"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(a[0], a[1], rad, 0, 6.2832); ctx.fill(); ctx.stroke();
+    }
+    a = P(13); ctx.fillStyle = "#ffd9b8"; ctx.beginPath(); ctx.arc(a[0], a[1], rad * 0.4, 0, 6.2832); ctx.fill();
+    ctx.font = "11px 'JetBrains Mono', 'DejaVu Sans Mono', monospace"; ctx.fillStyle = "rgba(170,163,153,0.95)";
+    for (k in LABELS) { a = P(+k); ctx.fillText(LABELS[k], a[0] + rad + 5, a[1] - rad - 4); }
+
+    if (!still) requestAnimationFrame(draw);
+  }
+
+  function start() { build(); if (still) draw(t0); }
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(start, 120); });
+  build(); requestAnimationFrame(draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+
+  // ---- scroll motion ----
+  if (!still && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("js");
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle("in", e.isIntersecting); });
+    }, { rootMargin: "-6% 0px -12% 0px", threshold: 0.12 });
+    document.querySelectorAll(".rv, [data-in]").forEach(function (el) { io.observe(el); });
+
+    var rail = document.getElementById("rail"), dot = rail.querySelector("span");
+    var secs = [].slice.call(document.querySelectorAll("main > section"));
+    var names = { pillars: "Pillars", tools: "Tools", screens: "See it run", uses: "Use cases", benchmarks: "Benchmarks", perks: "Also included", build: "Build it yourself", installer: "Installer", start: "Get started" };
+    var ticks = secs.map(function (sec, i) {
+      var el = document.createElement("i"); el.style.top = "calc(" + (i / (secs.length - 1) * 100) + "% - 3px)"; rail.appendChild(el); return el;
+    });
+    var frames = [].slice.call(document.querySelectorAll(".frame")), queued = false;
+    function onScroll() {
+      queued = false;
+      var vh = window.innerHeight, mid = vh * 0.5, rh = rail.offsetHeight;
+      // progress along the rail: interpolate between section tops
+      var pos = 0, cur = 0;
+      for (var i = 0; i < secs.length; i++) {
+        var top = secs[i].getBoundingClientRect().top;
+        if (top <= mid) {
+          cur = i;
+          var next = i + 1 < secs.length ? secs[i + 1].getBoundingClientRect().top : secs[i].getBoundingClientRect().bottom;
+          pos = i + Math.min(1, (mid - top) / Math.max(1, next - top));
+        }
+      }
+      pos = Math.min(pos, secs.length - 1);
+      rail.style.setProperty("--ry", (pos / (secs.length - 1) * rh).toFixed(1) + "px");
+      rail.classList.toggle("on", secs[0].getBoundingClientRect().top < vh * 0.6);
+      ticks.forEach(function (el, k) { el.classList.toggle("past", k <= pos); });
+      dot.textContent = names[secs[cur].id] || "";
+      // screenshots rise and settle to full size as they cross the viewport
+      frames.forEach(function (f) {
+        var r = f.parentElement.getBoundingClientRect();
+        var p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.75)));
+        var e = 1 - Math.pow(1 - p, 3);
+        f.style.setProperty("--py", ((1 - e) * 46).toFixed(1) + "px");
+        f.style.setProperty("--ps", (0.955 + e * 0.045).toFixed(4));
+      });
+    }
+    window.addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    window.addEventListener("resize", onScroll);
+    onScroll();
+  }
+
+  var btn = document.getElementById("copy");
+  btn.addEventListener("click", function () {
+    var text = "git clone https://github.com/Gestalt-System-Design/gestaltos.org.git\ncd gestaltos.org";
+    var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { window.getSelection().selectAllChildren(document.getElementById("cmd")); });
+    } else { window.getSelection().selectAllChildren(document.getElementById("cmd")); }
+  });
+})();
+</script>
+</body>
+</html>
