@@ -641,29 +641,33 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     <div class="head rv">
       <p class="label">See it run</p>
       <h2>Every agent on one map.</h2>
-      <p>The gestaltOS app is a native desktop suite for setting up, watching and steering the stack. Two views from the current alpha build.</p>
+      <p>The gestaltOS app is a native desktop suite for setting up, watching and steering the stack. Two views from the current build, with made-up data.</p>
     </div>
     <div class="screens">
       <figure class="shot rv" data-in>
         <div class="frame">
-          <img src="assets/orchestrator.png" width="1280" height="800" loading="lazy" alt="The Orchestrator view: an orchestrator node at the centre, four sessions around it, and their sub-agents with live token rates.">
-          <div class="call r" style="left:68.5%;top:32%;--cd:0.5s"><span>session</span></div>
-          <div class="call l" style="left:55%;top:86.5%;--cd:1.2s"><span>sub-agent, live token rate</span></div>
+          <img src="assets/orchestrator.png" width="1600" height="1000" loading="lazy" alt="The Orchestrator view: sessions and their sub-agents as a live graph, with one coder agent picked and its ticket, tokens, tool calls and memory in the side panel.">
+          <div class="call r" style="left:55.1%;top:45.9%;--cd:0.5s"><span>session</span></div>
+          <div class="call l" style="left:59.4%;top:79.0%;--cd:0.8s"><span>sub-agent, live token rate</span></div>
+          <div class="call l" style="left:74.2%;top:22.5%;--cd:1.1s"><span>the ticket this agent is working</span></div>
+          <div class="call l" style="left:74.2%;top:41.4%;--cd:1.4s"><span>spend so far</span></div>
+          <div class="call l" style="left:74.2%;top:66.6%;--cd:1.7s"><span>why a tool call failed</span></div>
         </div>
         <figcaption>
           <strong>Orchestrator view</strong>
-          <span>The orchestrator, its sessions and their sub-agents as a live graph. Activity, token rate and stalls sit right on the nodes.</span>
+          <span>The orchestrator, its sessions and their sub-agents as a live graph. Pick an agent to see its ticket, what it has spent, its memory reads and the exact reason a tool call failed.</span>
         </figcaption>
       </figure>
       <figure class="shot rv" data-in>
         <div class="frame">
-          <img src="assets/ticket-crosslink.png" width="1280" height="800" loading="lazy" alt="A selected sub-agent with a side panel showing its ticket, lineage, tokens, cache and tool calls.">
-          <div class="call l" style="left:68%;top:27.7%;--cd:0.5s"><span>the ticket this agent is working</span></div>
-          <div class="call l" style="left:68%;top:50.7%;--cd:1.2s"><span>spend so far</span></div>
+          <img src="assets/horizon.png" width="1920" height="1200" loading="lazy" alt="Horizon planning: a book of chapters drawn as a dependency graph, a proposed chapter in dashed outline, and the planning assistant's proposal and conversation on the right.">
+          <div class="call l" style="left:44.2%;top:64.6%;--cd:0.5s"><span>waits on two chapters</span></div>
+          <div class="call l" style="left:82.3%;top:11.8%;--cd:0.9s"><span>a plan change, waiting for you</span></div>
+          <div class="call l" style="left:82.3%;top:72.5%;--cd:1.3s"><span>the planning assistant</span></div>
         </div>
         <figcaption>
-          <strong>From agent to ticket</strong>
-          <span>Select any agent to see which ticket it holds, where it sits in the chain, what it has spent, and the exact reason a tool call failed.</span>
+          <strong>Horizon planning</strong>
+          <span>A book of chapters as a dependency graph, with the planning assistant beside it. The assistant files plan changes as proposals; nothing changes until you approve one.</span>
         </figcaption>
       </figure>
     </div>
