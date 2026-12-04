@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>gestaltOS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="gestaltOS: lean agentic systems. Quality, efficiency and control for agent work, with a suite of standalone tools.">
+<meta name="description" content="gestaltOS: lean agentic systems. A local agent stack where tickets hold the plan, each agent gets a brief built for its one job, and you can see every agent as it runs. Alpha release 1/1/27.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400&family=Noto+Sans:wght@400&family=JetBrains+Mono:wght@300;400&display=swap">
 <style>
 /* Layout: one centred column of line-drawn sections on warm charcoal. Structure is carried by
@@ -134,6 +134,7 @@ main, footer, .hero { position: relative; z-index: 1; }
 }
 .btn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--orange-lit); box-shadow: 0 0 0 2px #3d1f10; }
 .btn:hover { background: rgba(137, 63, 26, 0.34); border-color: var(--orange-lit); }
+.btn.soon { cursor: default; }
 .link {
   font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--text-dim); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 3px;
@@ -261,6 +262,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line-faint); border-bottom: 1px solid var(--line-faint); }
 .perk { padding: 30px 28px 30px 0; min-width: 0; }
 .perk + .perk { padding-left: 28px; border-left: 1px solid var(--line-faint); }
+.perk:nth-child(3n+1) { padding-left: 0; border-left: 0; }
+.perk:nth-child(n+4) { border-top: 1px solid var(--line-faint); }
 .perk h3 { font-size: 21px; }
 .perk p { margin-top: 10px; font-size: 15px; color: var(--text-dim); }
 @media (max-width: 820px) {
@@ -404,7 +407,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         <a class="opt" href="#uses">Use cases</a>
         <a class="opt" href="#build">Build it</a>
         <a class="opt" href="#installer">Installer</a>
-        <a href="https://github.com/Gestalt-System-Design/gestaltos.org">GitHub</a>
+        <a href="#start">Coming 1/1/27</a>
       </nav>
     </div>
   </div>
@@ -412,15 +415,16 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     STATUS: <b class="o">ALPHA</b><br>
     LICENSE: <b>GPL-3.0</b><br>
     ENGINES: <b>3 flagship</b><br>
+    RELEASE: <b>1/1/27</b><br>
     MODEL TOKENS / TICKET OP: <b>0</b>
   </div>
   <div class="wrap">
     <h1>gestalt<em>OS</em></h1>
     <p class="tagline">Lean agentic systems</p>
     <p class="triad">QUALITY <i>·</i> EFFICIENCY <i>·</i> CONTROL</p>
-    <p class="lede">You bring the problem, the starting resources and what success looks like. gestaltOS plans the work, hands each small job to a focused agent with exactly the context it needs, and shows you every step.</p>
+    <p class="lede">You give it the problem, the starting material and what counts as done. gestaltOS splits the work into tickets, gives each one to a short-lived agent with a brief written for that ticket, and shows you every agent while it runs.</p>
     <div class="cta-row">
-      <a class="btn" href="https://github.com/Gestalt-System-Design/gestaltos.org">Get the alpha on GitHub</a>
+      <span class="btn soon" aria-disabled="true">Coming 1/1/27</span>
       <a class="link" href="#pillars">How it works</a>
     </div>
   </div>
@@ -435,21 +439,21 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     <div class="pillars" data-in>
       <div class="pillar rv" data-in style="--d:0s">
         <h3>Quality</h3>
-        <p class="claim">Every agent starts with the right page open.</p>
-        <p class="how">Each job is given to a short-lived specialist with a small, exact brief: the procedure, the earlier results it depends on, and the success criteria. Nothing else competes for its attention.</p>
-        <p class="via">via context-builder</p>
+        <p class="claim">Each agent gets a brief written for its one job.</p>
+        <p class="how">The brief is built from the ticket: the procedure to follow, the hand-offs it depends on, the relevant excerpts from your material, and the success criteria. A task brief is about 2,000 to 4,000 tokens.</p>
+        <p class="via">via context-builder + catalogue-engine</p>
       </div>
       <div class="pillar rv" data-in style="--d:0.3s">
         <h3>Efficiency</h3>
-        <p class="claim">Tokens go to the work, not the bookkeeping.</p>
-        <p class="how">Routing, tracking and hand-offs are plain rules, not model calls. Agents search a catalogue of your material and open only what matters, so small local models can carry real projects.</p>
+        <p class="claim">Bookkeeping costs no model tokens.</p>
+        <p class="how">Ticket routing, claims and hand-offs run as ordinary code. Agents get catalogue excerpts that fit a token budget instead of reading whole files. The stack is built so small local models can do the work.</p>
         <p class="via">via ticket-engine + catalogue-engine</p>
       </div>
       <div class="pillar rv" data-in style="--d:0.6s">
         <h3>Control</h3>
-        <p class="claim">The plan lives outside the model.</p>
-        <p class="how">Work is held in tickets with declared state, dependencies and criteria. The same input takes the same route every time, and you can watch each agent, its tokens and its stalls as they happen.</p>
-        <p class="via">via ticket-engine + orchestrator view</p>
+        <p class="claim">The plan is stored outside the model.</p>
+        <p class="how">Horizon keeps the long plan as chapters of tickets, each with its state, dependencies and success criteria. Routing is rules, so the same ticket takes the same route. Every tool call is checked and logged, and the app shows each agent, its tokens and its stalls live.</p>
+        <p class="via">via ticket-engine + Horizon + access control</p>
       </div>
     </div>
   </div>
@@ -461,8 +465,8 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="wrap">
     <div class="head rv">
       <p class="label">The flagship tools</p>
-      <h2>Three engines. Each one works on its own.</h2>
-      <p>gestaltOS is a suite of small, standalone tools that talk to each other only through MCP. Use the whole stack, or lift one engine into the harness you already run.</p>
+      <h2>Three engines that also work on their own.</h2>
+      <p>gestaltOS is a set of small tools that talk to each other only through MCP. Run the whole stack, or use one engine inside the agent setup you already have.</p>
     </div>
 
     <div class="tools">
@@ -484,13 +488,13 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
           <text x="126" y="48" font-family="JetBrains Mono, monospace" font-size="8" fill="#8a837b">hit 0.91</text>
         </svg>
         <div>
-          <h3>catalogue-engine <small>Find, do not read</small></h3>
-          <p class="promise">Indexes a large codebase or document set once, so agents look things up instead of reading everything.</p>
+          <h3>catalogue-engine <small>Search, then read</small></h3>
+          <p class="promise">Indexes your codebase or documents so an agent gets the passages it needs instead of whole files.</p>
         </div>
         <ul class="facts">
-          <li>A searchable index of your repo or corpus that any agent can query.</li>
-          <li>Answers point at the file to open, which keeps each agent's context small.</li>
-          <li>Feeds the rest of the stack through the same MCP shape as every other engine.</li>
+          <li>Given a task, it returns a packet: excerpts that fit a token budget, with a record of why each one was picked.</li>
+          <li>Gaps are reported apart: what your material never mentions, and what was found but did not make the cut.</li>
+          <li>Hybrid search, embeddings plus keywords. Written in TypeScript and served over MCP like the other engines.</li>
         </ul>
       </article>
 
@@ -509,13 +513,13 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
           </g>
         </svg>
         <div>
-          <h3>ticket-engine <small>The plan, outside the model</small></h3>
-          <p class="promise">Tracks and routes long-running work with plain rules, so no agent has to carry the plan in its head.</p>
+          <h3>ticket-engine <small>Rules, not prompts</small></h3>
+          <p class="promise">Tracks and routes work with plain rules, so no agent has to remember the plan.</p>
         </div>
         <ul class="facts">
-          <li>Zero model tokens per operation. Bookkeeping is rules, not agent work.</li>
-          <li>Tickets are Markdown files with typed fields. State is declared, never guessed.</li>
-          <li>Dependencies, claims and hand-offs, with every routing decision logged.</li>
+          <li>No model calls. Every ticket operation is ordinary code.</li>
+          <li>Each ticket is a Markdown file with typed fields. Status is set explicitly, not inferred.</li>
+          <li>Dependencies, claims, leases and hand-offs, with every routing decision logged.</li>
         </ul>
       </article>
 
@@ -537,13 +541,13 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
           </g>
         </svg>
         <div>
-          <h3>context-builder <small>One call, one exact brief</small></h3>
-          <p class="promise">Turns a ticket into a ready-to-run brief for a specialist agent, sized to fit a small context window.</p>
+          <h3>context-builder <small>One call, one brief</small></h3>
+          <p class="promise">Turns a ticket into the prompt an agent starts with, sized for a small context window.</p>
         </div>
         <ul class="facts">
-          <li>One call, <code>context_build(ticket_id)</code>, returns the full prompt to start the agent with.</li>
-          <li>A task brief lands at about 2,000 to 4,000 tokens.</li>
-          <li>Trims in a fixed order when over budget, and never drops the success criteria.</li>
+          <li>One call, <code>context_build(ticket_id)</code>, returns the full starting prompt.</li>
+          <li>A task brief is about 2,000 to 4,000 tokens. Orchestrator and assistant sessions get a larger one, about 6,000 to 10,000.</li>
+          <li>When over budget it trims in a fixed order and never drops the procedure or the success criteria.</li>
         </ul>
       </article>
     </div>
@@ -592,34 +596,34 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="wrap">
     <div class="head rv">
       <p class="label">Use it for</p>
-      <h2>Not only for code.</h2>
-      <p>Anything that is too large for one conversation and too important to leave untracked.</p>
+      <h2>Not just for code.</h2>
+      <p>For work that is too big for one chat and needs a record of what was done.</p>
     </div>
     <div class="uses" data-in>
       <div class="use rv" data-in style="--d:0.00s">
         <h3>Research</h3>
-        <p>Split a question across focused agents, each with its own sources.</p>
-        <p class="gain">A traceable answer</p>
+        <p>Split a question across agents, each with its own sources. Each finding is a ticket you can trace back.</p>
+        <p class="gain">Sources you can check</p>
       </div>
       <div class="use rv" data-in style="--d:0.14s">
         <h3>Large repos</h3>
-        <p>Agents query a catalogue of the codebase and open only the files that matter.</p>
-        <p class="gain">Small contexts, big code</p>
+        <p>Agents search the catalogue and get the relevant excerpts, not whole files.</p>
+        <p class="gain">Small contexts on big code</p>
       </div>
       <div class="use rv" data-in style="--d:0.28s">
         <h3>Ideation</h3>
-        <p>Run several lines of thinking side by side and keep each one's result.</p>
-        <p class="gain">No lost threads</p>
+        <p>Run several lines of thinking as separate tickets and keep each result.</p>
+        <p class="gain">Every branch kept</p>
       </div>
       <div class="use rv" data-in style="--d:0.42s">
         <h3>Design</h3>
-        <p>Specs, decisions and open questions stay linked from first idea to result.</p>
-        <p class="gain">One record of why</p>
+        <p>Specs, decisions and open questions sit in tickets and Horizon chapters, linked from first idea to result.</p>
+        <p class="gain">A record of decisions</p>
       </div>
       <div class="use rv" data-in style="--d:0.56s">
         <h3>Coding</h3>
-        <p>A ticket goes in, a tested change comes out, and every step is visible.</p>
-        <p class="gain">Repeatable delivery</p>
+        <p>A ticket goes in and a change comes out for review, with every step in between on the graph.</p>
+        <p class="gain">Reviewable changes</p>
       </div>
     </div>
   </div>
@@ -631,8 +635,8 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="wrap">
     <div class="head rv">
       <p class="label">Benchmarks</p>
-      <h2>Numbers arrive with the alpha.</h2>
-      <p>We are measuring gestaltOS against other agent harnesses on the same tasks and the same model. Results and the method will be published here.</p>
+      <h2>Numbers come with the release.</h2>
+      <p>We are running gestaltOS and other agent harnesses on the same tasks with the same model. The results and the method will be published here.</p>
     </div>
     <div class="bench">
       <div class="slot rv" data-in style="--d:0.00s">
@@ -666,20 +670,56 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="wrap">
     <div class="head rv">
       <p class="label">Also in the suite</p>
-      <h2>And the rest comes along.</h2>
+      <h2>The rest of the suite.</h2>
     </div>
     <div class="perks">
       <div class="perk rv" style="--d:0.00s">
+        <h3>Horizon planner</h3>
+        <p>The long-range plan above the ticket engine. Epics hold books, books hold chapters, and each chapter is a ticket project. A chapter is reviewed before it merges, and you approve changes to the plan.</p>
+      </div>
+      <div class="perk rv" style="--d:0.16s">
+        <h3>Access control</h3>
+        <p>Decides what each agent may touch and keeps a hash-chained log of every decision. It ships in record-only mode; you switch on enforcement after reading the log.</p>
+      </div>
+      <div class="perk rv" style="--d:0.32s">
+        <h3>Memory &amp; knowledge</h3>
+        <p>One MCP layer over the wiki, agent memory and the code index. Agents read and propose changes; only a dedicated writer task applies them.</p>
+      </div>
+      <div class="perk rv" style="--d:0.00s">
+        <h3>Skill handler</h3>
+        <p>A skill catalogue agents open by heading, with declared scripts and imports from ClawHub, GitHub or a local folder.</p>
+      </div>
+      <div class="perk rv" style="--d:0.16s">
+        <h3>gestaltOS hub</h3>
+        <p>Routes notices into agent sessions and closes tickets from worker hand-offs. If a starting context cannot be built, it holds messages and shows an alert in every view until it can.</p>
+      </div>
+      <div class="perk rv" style="--d:0.32s">
         <h3>Orchestrator viewer</h3>
-        <p>The live agent graph as its own general-purpose tool. It runs standalone or inside gestaltOS.</p>
+        <p>The live agent graph as its own tool. It runs on its own or inside gestaltOS.</p>
+      </div>
+      <div class="perk rv" style="--d:0.00s">
+        <h3>Model routing</h3>
+        <p>How requests travel from sessions and agents through LiteLLM to each model, with spend per session and agent.</p>
       </div>
       <div class="perk rv" style="--d:0.16s">
         <h3>Halo dashboard</h3>
-        <p>Stats and mode switching for a local model box, so you can see what the hardware is doing.</p>
+        <p>Speed, queue, KV cache and power for an AMD Strix Halo model box, and switching its mode.</p>
       </div>
       <div class="perk rv" style="--d:0.32s">
         <h3>PicoClaw pack</h3>
-        <p>A lightweight agent loop, set up to delegate through tickets and exact briefs by default.</p>
+        <p>Health, start, stop and restart for the patched agent loop, set up to delegate through tickets by default.</p>
+      </div>
+      <div class="perk rv" style="--d:0.00s">
+        <h3>Emergency dashboard</h3>
+        <p>A separate one-screen app with Stop, Restart and Doctor buttons that keeps working when the main app does not.</p>
+      </div>
+      <div class="perk rv" style="--d:0.16s">
+        <h3>Updates</h3>
+        <p>Pulls the latest code, restarts the engines and rebuilds PicoClaw, rolling back if the new build fails.</p>
+      </div>
+      <div class="perk rv" style="--d:0.32s">
+        <h3>Voice gadget</h3>
+        <p>Optional. An ESP32 pocket device that shows a status card, buzzes for urgent updates and answers short spoken questions.</p>
       </div>
     </div>
   </div>
@@ -692,14 +732,14 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     <div class="head rv">
       <p class="label">Build it yourself</p>
       <h2>Take the engines you want and wire them up.</h2>
-      <p>Every engine is plain Python 3.11+ using only the standard library, listens on your own machine, and has its own README with the settings and a run command. Nothing here needs the desktop app.</p>
+      <p>Each engine listens on your own machine and has its own README with its settings and a run command. All but catalogue-engine are Python 3.11+ with only the standard library; catalogue-engine is TypeScript. None of them need the desktop app.</p>
     </div>
     <div class="two-col">
       <div class="rv">
         <ol class="steps">
           <li>
-            <h3>Clone the repository</h3>
-            <p>One repo holds the engines, the desktop app, the PicoClaw patches and the docs. <code>docs/GESTALT-OS-GUIDE.md</code> is the map of how they call each other.</p>
+            <h3>Clone the repositories</h3>
+            <p><code>gestaltOS</code> holds the desktop app, the installer, the hub and the PicoClaw setup. <code>gestalt-tools</code> holds the engines. <code>gestaltos/docs/OVERVIEW.md</code> shows how the pieces fit together.</p>
           </li>
           <li>
             <h3>Run the engines you want</h3>
@@ -714,36 +754,40 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
             <p>One file, <code>~/.config/gestaltos/tokens</code>, with <code>chmod 600</code>. Agents never write to it.</p>
           </li>
           <li>
-            <h3>Build and start PicoClaw</h3>
-            <p>The patched agent loop runs in a rootless container with health on port 18790.</p>
+            <h3>Start PicoClaw</h3>
+            <p>The patched agent loop runs in a rootless container with its health check on port 18790. A prebuilt image is pulled for you, so you do not need Go.</p>
           </li>
         </ol>
       </div>
       <div class="rv" style="--d:0.15s">
         <div class="term">
           <div class="bar"><span class="label">Terminal</span></div>
-<pre><span class="c"># 1. get the code</span>
-<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltos.org.git
-<span class="p">$ </span>cd gestaltos.org
+<pre><span class="c"># 1. get the code (public from 1/1/27)</span>
+<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltOS.git
+<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestalt-tools.git
 
 <span class="c"># 2. try an engine on its own</span>
-<span class="p">$ </span>cd ticket-engine &amp;&amp; pip install .
+<span class="p">$ </span>cd gestalt-tools/ticket-engine &amp;&amp; pip install .
 <span class="p">$ </span>cp -r examples/instance ~/my-tickets
 <span class="p">$ </span>export TICKET_ENGINE_HOME=~/my-tickets
 <span class="p">$ </span>ticket-engine create "[Coder] Fix the login redirect"
 
 <span class="c"># 5. the agent loop</span>
-<span class="p">$ </span>cd ../gestaltos/picoclaw
-<span class="p">$ </span>./build.sh &amp;&amp; ./run.sh</pre>
+<span class="p">$ </span>cd ../../gestaltOS/gestaltos/picoclaw
+<span class="p">$ </span>./ensure-image.sh &amp;&amp; ./run.sh</pre>
         </div>
         <p class="block-title" style="margin-top:34px">Default ports, all on 127.0.0.1</p>
         <div class="ports">
           <span>ticket-engine <i>38430</i></span>
           <span>context-builder <i>38442</i></span>
           <span>skill-handler <i>38450</i></span>
+          <span>catalogue-engine <i>38480</i></span>
+          <span>horizon <i>38415</i></span>
+          <span>access-control <i>38475</i></span>
+          <span>resource-engine <i>38472</i></span>
           <span>laya-trainer <i>38460</i></span>
-          <span>resource-engine <i>38470</i></span>
           <span>kv-observer <i>38490</i></span>
+          <span>hub <i>38497</i></span>
           <span>PicoClaw <i>18790</i></span>
           <span>LiteLLM <i>4000</i></span>
         </div>
@@ -753,15 +797,15 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     <div class="two-col" style="margin-top:clamp(56px, 8vw, 96px)">
       <div class="rv">
         <p class="block-title">Built on third-party tools</p>
-        <h3 style="font-size:26px;margin-bottom:14px">gestaltOS leans on a few established projects, and says so.</h3>
-        <p style="color:var(--text-dim);max-width:52ch">They are not hidden behind our own names. If you build it yourself, you install and run these directly. LiteLLM and Tailscale are core to how the agent works.</p>
+        <h3 style="font-size:26px;margin-bottom:14px">gestaltOS is built on these projects.</h3>
+        <p style="color:var(--text-dim);max-width:52ch">If you build it yourself, you install and run them directly. LiteLLM and Tailscale are required; the rest depends on your setup.</p>
       </div>
       <div class="rv" style="--d:0.15s">
         <p class="block-title">Core</p>
         <ul class="stack">
           <li><b>LiteLLM</b><span>The model gateway. All model traffic goes through it, with per-agent keys, spend tracking and one place to swap models. It needs a Postgres database.</span></li>
           <li><b>Tailscale</b><span>The private network that links your machines, model boxes and remote agents. It is not set up for you: install it, then run <code>sudo tailscale up</code> once to sign in.</span></li>
-          <li><b>PicoClaw</b><span>The open-source agent loop gestaltOS runs. We keep a patched fork, <code>IVHM/picoclaw-gestaltOS</code>, that adds the delegation guard and the activity events the viewer reads.</span></li>
+          <li><b>PicoClaw</b><span>The open-source agent loop gestaltOS runs. We keep a patched fork, <code>IVHM/picoclaw-gestaltOS</code>, with about twenty patches: delegation through tickets, per-agent token budgets and timeouts, catalogue and access checks, and the activity events the viewer reads.</span></li>
           <li><b>Podman</b><span>Runs PicoClaw in a rootless container with no host socket.</span></li>
           <li><b>systemd</b><span>Keeps the engines running as user services on Linux.</span></li>
         </ul>
@@ -769,10 +813,11 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         <ul class="stack">
           <li><b>Open-weight models</b><span>Qwen3, Gemma, GPT-OSS, and the embedding models embeddinggemma and nomic-embed-text, served locally.</span></li>
           <li><b>llama.cpp</b><span>Serves those models on your own graphics card, through Vulkan or CUDA.</span></li>
-          <li><b>Cloud providers</b><span>Anthropic, OpenAI, Google Gemini, OpenRouter, Mistral and QwenCloud, reached through LiteLLM with your own keys.</span></li>
+          <li><b>Cloud providers</b><span>Anthropic, OpenAI, Google Gemini, OpenRouter, Mistral, QwenCloud or any OpenAI-compatible endpoint, reached through LiteLLM with your own keys.</span></li>
           <li><b>LanceDB</b><span>The code index behind the catalogue and the memory layer.</span></li>
           <li><b>Halo box</b><span>An AMD Strix Halo machine you reach over SSH to serve bigger local models.</span></li>
           <li><b>Godot</b><span>The open-source engine the desktop app is built with.</span></li>
+          <li><b>xiaozhi</b><span>Open-source ESP32 firmware behind the optional voice gadget.</span></li>
         </ul>
       </div>
     </div>
@@ -785,8 +830,8 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="wrap">
     <div class="head rv">
       <p class="label">The all-in-one installer</p>
-      <h2>Prefer not to wire it by hand? Walk through it.</h2>
-      <p>The installer follows the same steps as above. It looks at your machine, sizes the models to fit, shows you the exact plan, and runs only what you approve.</p>
+      <h2>Or let the installer do it.</h2>
+      <p>The installer follows the same steps as above. It checks your machine, picks models that fit, shows you the exact plan, and runs only what you approve. Linux only for now.</p>
     </div>
     <ol class="flow" data-in>
       <li class="rv" data-in style="--d:0s"><h3>Welcome</h3><p>What gets set up, and what stays yours.</p></li>
@@ -800,13 +845,13 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
       <div class="rv">
         <p class="block-title">What the installer runs for you</p>
         <ul class="facts">
-          <li>Installs the seven engines as services in your own account, pointing at your clone.</li>
+          <li>Installs the engines, the hub and the update service as user services in your own account, pointing at your clone.</li>
           <li>Installs LiteLLM in its own Python environment, with a config for the models you picked and a generated key.</li>
           <li>Downloads the models you picked and serves them with llama.cpp on your own machine, or skips that and routes LiteLLM to hosted providers.</li>
           <li>Installs Postgres for LiteLLM as a rootless container, with a generated password.</li>
           <li>Installs the Laya decision server in its own Python environment.</li>
           <li>Installs podman and Tailscale if they are missing, and signs you in to Tailscale. These need administrator rights, so each one shows its command and asks for your password first.</li>
-          <li>Builds and starts PicoClaw in a rootless container, starts everything, and checks that it all answers before it says it is done.</li>
+          <li>Gets the patched PicoClaw image and runs it in a rootless container, starts everything, and checks that it all answers before it says it is done.</li>
         </ul>
       </div>
       <div class="rv" style="--d:0.15s">
@@ -820,7 +865,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         </ul>
       </div>
     </div>
-    <p class="note rv">Safe by construction: every step is a plain command shown before it runs, containers are rootless and not privileged, and ports stay on your own machine. Only a short fixed list of commands may ask for administrator rights. The one script involved is Tailscale's own installer, which is downloaded first so you can read it. This is an alpha. The model picks are first guesses that we are still tuning.</p>
+    <p class="note rv">Every step is a plain command shown before it runs. Containers are rootless and unprivileged, and ports stay on your own machine. Only a short, fixed list of commands may ask for administrator rights, and the only outside script is Tailscale's own installer, which is downloaded first so you can read it. This is an alpha, and the model picks are first guesses we are still tuning.</p>
   </div>
 </section>
 
@@ -831,19 +876,18 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     <div class="start-min">
       <div class="rv">
         <p class="label">Get started</p>
-        <h2 style="font-size:clamp(28px,4vw,42px);line-height:1.15;font-weight:200;margin-top:14px">The alpha is the repository.</h2>
-        <p style="margin-top:14px;color:var(--text-dim);max-width:46ch">No sign-up and no waiting list. Clone it, then build it yourself or use the installer. It is free software under GPL-3.0.</p>
+        <h2 style="font-size:clamp(28px,4vw,42px);line-height:1.15;font-weight:200;margin-top:14px">The alpha opens on January 1, 2027.</h2>
+        <p style="margin-top:14px;color:var(--text-dim);max-width:46ch">On that day the source goes public under GPL-3.0: the engines, the desktop app, the installer and the PicoClaw patches. No sign-up and no waiting list.</p>
         <div class="cta-row" style="margin-top:30px;justify-content:flex-start">
-          <a class="btn" href="https://github.com/Gestalt-System-Design/gestaltos.org">Open the repository</a>
+          <span class="btn soon" aria-disabled="true">Coming 1/1/27</span>
         </div>
       </div>
       <div class="term rv" style="--d:0.15s">
         <div class="bar">
-          <span class="label">Terminal</span>
-          <button class="copy" id="copy" type="button">Copy</button>
+          <span class="label">From 1/1/27</span>
         </div>
-<pre id="cmd"><span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltos.org.git
-<span class="p">$ </span>cd gestaltos.org</pre>
+<pre id="cmd"><span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltOS.git
+<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestalt-tools.git</pre>
       </div>
     </div>
   </div>
@@ -854,7 +898,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
 <footer>
   <div class="wrap">
     <a class="wordmark" href="#top">gestalt<b>OS</b></a>
-    <p>LEAN AGENTIC SYSTEMS · ALPHA · GPL-3.0</p>
+    <p>LEAN AGENTIC SYSTEMS · ALPHA 1/1/27 · GPL-3.0</p>
   </div>
 </footer>
 
@@ -1022,8 +1066,8 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   }
 
   var btn = document.getElementById("copy");
-  btn.addEventListener("click", function () {
-    var text = "git clone https://github.com/Gestalt-System-Design/gestaltos.org.git\ncd gestaltos.org";
+  if (btn) btn.addEventListener("click", function () {
+    var text = "git clone https://github.com/Gestalt-System-Design/gestaltOS.git\ngit clone https://github.com/Gestalt-System-Design/gestalt-tools.git";
     var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(function () { window.getSelection().selectAllChildren(document.getElementById("cmd")); });
