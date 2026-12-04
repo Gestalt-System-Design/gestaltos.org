@@ -1,19 +1,20 @@
 # gestaltOS overview
 
-gestaltOS is a local-first agent operating surface: a Godot desktop shell over MCP engines that run tickets, context, skills, memory, and orchestration on your machine.
+gestaltOS is a local agent stack: a native desktop app (built with Godot) over a set of MCP engines that hold tickets, plans, context, skills, memory and access rules on your own machine.
 
 ## What you get
 
-- A desktop app (Godot) for boards, orchestrator views, and engine health
-- MCP engines that agents and the UI share
-- An orchestrator viewer for live session graphs
-- This site (`gestaltos.org`) as the public landing page
+- **Engines:** ticket-engine, context-builder, catalogue-engine, Horizon planner, access control, memory & knowledge (resource-engine), skill handler, and more
+- **The gestaltOS hub**, which routes work into agent sessions
+- **A desktop app** for plans, tickets, the live agent graph, model routing and engine health
+- **A patched PicoClaw** agent loop, set up to delegate through tickets
+- **An installer** for Linux
 
-## Source
+## Release
 
-- **Website / Pages:** [Gestalt-System-Design/gestaltos.org](https://github.com/Gestalt-System-Design/gestaltos.org)
-- **Product code (private work):** stays private; public product twins are planned separately
+The alpha opens on January 1, 2027. The source goes public then under GPL-3.0, in two repositories:
 
-## Wiki scope
+- `Gestalt-System-Design/gestaltOS`: the desktop app, installer, hub and PicoClaw setup
+- `Gestalt-System-Design/gestalt-tools`: the engines
 
-These `/wiki/` pages are a static public stub hosted with GitHub Pages. They are not a GitHub Wiki (`.wiki.git`) and not the in-app memory wiki store.
+This site's source: [Gestalt-System-Design/gestaltos.org](https://github.com/Gestalt-System-Design/gestaltos.org).
