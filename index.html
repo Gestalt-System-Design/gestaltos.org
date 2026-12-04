@@ -356,10 +356,6 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
    Only active when the script adds .js to <html> and motion is allowed. State is shown by light
    and by lines drawing, never by bounce. Without the script everything is simply visible. */
 .rail { display: none; }
-.guides[hidden] { display: none; }
-.guides { position: fixed; z-index: 6; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; }
-.guides button { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); background: rgba(33, 32, 27, 0.86); border: 1px solid var(--line); border-radius: 2px; padding: 6px 9px; cursor: pointer; }
-.guides button[aria-pressed="true"] { color: var(--core); border-color: var(--orange); }
 @media (prefers-reduced-motion: no-preference) {
   .js .rv { opacity: 0; transform: translateY(22px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: var(--d, 0s); }
   .js .rv.in { opacity: 1; transform: none; }
@@ -461,11 +457,6 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
 
 <div class="rail" id="rail" aria-hidden="true"><b></b><span></span></div>
 
-<!-- design aid while the background is tuned: shown only with #field in the URL -->
-<div class="guides" id="guides" hidden>
-  <button type="button" data-k="guides" aria-pressed="false">Guides</button>
-  <button type="button" data-k="path" aria-pressed="true">Tip path</button>
-</div>
 
 <main>
 
@@ -956,6 +947,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   var cv = document.getElementById("net"), ctx = cv.getContext("2d");
   var bg = document.getElementById("bg"), bx = bg.getContext("2d"), BW = 0, BH = 0;
   var hero = cv.parentElement, h1 = hero.querySelector("h1");
+  var target = document.getElementById("install");
   var W = 0, H = 0, dpr = 1, blue = [], t0 = performance.now();
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -968,293 +960,49 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     BW = window.innerWidth; BH = window.innerHeight;
     bg.width = Math.round(BW * dpr); bg.height = Math.round(BH * dpr);
-    var count = Math.round(Math.min(130, Math.max(36, BW * BH / 11000)));
+    var count = Math.round(Math.min(90, Math.max(26, BW * BH / 15000)));
     seed = 20261112; blue = [];
     for (var i = 0; i < count; i++) {
       var a = rnd() * Math.PI * 2, s = 3 + rnd() * 5;
       blue.push({ x: rnd() * BW, y: rnd() * BH, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
         id: rnd() < 0.2 ? "N." + Math.floor(rnd() * 99) : "", z: 0.12 + rnd() * 0.3 });
-      var nb = blue[blue.length - 1]; nb.px = nb.x; nb.py = nb.y; nb.sx = 0; nb.sy = 0;
     }
-    web = []; edges = []; tip = []; lastSy = null;
-    // a fixed rank per pair: as the network thins, the highest ranks fade out first, so the
-    // same links always go and come back in the same order instead of flickering
-    rank = new Float32Array(count * count); touched = new Float32Array(count); prevX = new Float32Array(count); prevY = new Float32Array(count);
-    for (i = 0; i < count; i++) for (var j = i + 1; j < count; j++) rank[i * count + j] = rnd();
-    docH = Math.max(1, document.documentElement.scrollHeight - BH);
   }
 
-  // ---- the background network's field ----
-  // Hendrik's sketch: a few lines set the network's base properties (brightness, line weight
-  // and how many links are drawn) as a share of the baseline. The field is mirrored about the
-  // page's centre line: 100% on the centre line, falling to 75%, 60% and 20% at the contour
-  // lines on each side, and fading out past the 20% line. The lines live in page space and
-  // close in on the centre as the page goes on, so the graph narrows and builds toward the
-  // installer button, which sits on the centre line at the end.
-  // Each row: [position down the page (0 top, 1 bottom), then the distance of the 75%, 60%
-  // and 20% lines from the centre line, as a share of half the window width].
-  var CONTOURS = [
-    [0.00, 0.324, 1.00, 1.60],
-    [0.12, 0.156, 0.46, 0.84],
-    [0.88, 0.090, 0.32, 0.68],
-    [1.00, 0.084, 0.25, 0.38]
-  ];
-  var LEVELS = [1, 0.75, 0.35, 0.1];
-  var target = document.getElementById("install");
-  var rank = null, touched = null, prevX = null, prevY = null, web = [], edges = [], lastSy = null, docH = 1, lastT = 0;
-  var WEB_FADE_IN = 2.2;              // seconds a new web link or node takes to fade in
-  var tip = [], showGuides = location.hash === "#field", showPath = true;
-  if (showGuides) document.getElementById("guides").hidden = false;
-  [].forEach.call(document.querySelectorAll("#guides button"), function (bt) {
-    function sync() { bt.setAttribute("aria-pressed", String(bt.dataset.k === "guides" ? showGuides : showPath)); }
-    bt.addEventListener("click", function () { if (bt.dataset.k === "guides") showGuides = !showGuides; else showPath = !showPath; sync(); if (still) draw(performance.now()); });
-    sync();
-  });
-  var LINK_P = [0.75, 0.35, 0.1];     // chances of a first, second and third link per new web node (web nodes only)
-  var FREE_LINK_P = 0.1;              // chance a new web node also reaches out to a node outside the web
-  var TIP_STEP = 34;                  // page pixels between nodes on the orange path
-  var BOND_FLOOR = 0.5, MAX_BONDS = 5; // a web link never fades below half strength; links per web node
-  var WEB_MAX = 320, WEB_GAP = 26;    // most web nodes kept; closest two web nodes may be caught
-  var WEB_FAR = 1.5, WEB_KEEP_OFF = 18; // drop web nodes over 1.5 windows off screen, keeping at least 18 off screen
-    // The path (Hendrik, 2026-11-21): the building triangle's route is fixed on the page, so
-  // scrolling only reveals more of it, and the path, not the window, decides which nodes join
-  // the web. It starts wide over the rabbit, sways left and right down the page (up to halfway
-  // to each edge: a slow sine with two smaller ones for soft noise), narrows, and lands on the
-  // installer button.
-  var PATH_START = 0.12;   // where it starts, in window heights down the page
-  var PATH_W0 = 0.30;      // starting half-width, as a share of the window width (60% wide)
-  var PATH_SWAY = 0.25;    // largest swing to either side, as a share of the window width
-  var CATCH_LEN = 1100;    // page pixels a free node travels inside the path, on average, before it joins
-  // Content marks: around a page element, scale the path's width (w, times its half-width) and
-  // pull it sideways (x, share of the window width from where it would be), blending in over
-  // `reach` pixels above and below the element. Wide spots highlight, narrow ones declutter.
-  var PATH_MARKS = [
-    // { sel: "#use-cases", w: 0.5, x: -0.15, reach: 500 }
-  ];
-  function ease(x) { return x * x * (3 - 2 * x); }
-  // contour distances at page position q (straight lines between rows, as drawn)
-  function contoursAt(q) {
-    q = Math.max(0, Math.min(1, q));
-    for (var i = 1; i < CONTOURS.length; i++) if (q <= CONTOURS[i][0] || i === CONTOURS.length - 1) {
-      var A = CONTOURS[i - 1], B = CONTOURS[i], f = Math.max(0, Math.min(1, (q - A[0]) / (B[0] - A[0])));
-      return [0, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, A[3] + (B[3] - A[3]) * f];
-    }
-  }
-  // share of baseline at distance d from the centre line, given the contour distances
-  function level(d, c) {
-    for (var i = 1; i < 4; i++) if (d <= c[i]) return LEVELS[i - 1] + (LEVELS[i] - LEVELS[i - 1]) * (d - c[i - 1]) / Math.max(1e-6, c[i] - c[i - 1]);
-    return Math.max(0, LEVELS[3] * (1 - (d - c[3]) / Math.max(1e-6, c[3] * 0.5)));
-  }
   function draw(now) {
     var t = still ? 0 : (now - t0) / 1000, sy = still ? 0 : window.scrollY;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // drifting slate network: a fixed full-page layer behind every section, shaped by the
-    // contour field above
+    // drifting slate network: a fixed full-page layer behind every section. It is brightest
+    // behind the hero and dims once the reading sections scroll over it.
     bx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bx.clearRect(0, 0, BW, BH);
-    var total = Math.max(1, document.documentElement.scrollHeight), mx = BW / 2, hw = BW / 2;
-    function field(x, y) { return level(Math.abs(x - mx) / hw, contoursAt((window.scrollY + y) / total)); }
-    // the install button joins the network as it comes up from below the fold
-    var tr = target.getBoundingClientRect(), tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
-    var cv2 = ease(Math.max(0, Math.min(1, (BH * 1.6 - ty) / (BH * 1.0))));
-    function mask(x, y) { return 1; }
-    // the dark backdrop behind the content column (body::after) dims the canvas under it; lines
-    // and nodes there are drawn brighter by the same amount so the core zone is not lost
-    var colW = Math.min(1080, BW), vL = (BW - colW) / 2;
-    var VEIL = [[vL - 260, 0], [vL - 60, 0.16], [vL + 160, 0.42], [BW - vL - 160, 0.42], [BW - vL + 60, 0.16], [BW - vL + 260, 0]];
-    function unveil(x) {
-      var v = 0;
-      if (x <= VEIL[0][0] || x >= VEIL[5][0]) v = 0;
-      else for (var q = 1; q < VEIL.length; q++) if (x <= VEIL[q][0]) { var A = VEIL[q - 1], B = VEIL[q]; v = A[1] + (B[1] - A[1]) * (x - A[0]) / Math.max(1, B[0] - A[0]); break; }
-      return 1 / (1 - v);
-    }
-    var sNow = window.scrollY, pStart = PATH_START * BH, pEnd = Math.max(pStart + BH, tr.top + sNow + tr.height / 2), bHw = tr.width * 0.62;
-    var marks = [];
-    PATH_MARKS.forEach(function (m) { var el = document.querySelector(m.sel); if (!el) return; var rr = el.getBoundingClientRect(); marks.push({ y: rr.top + sNow + rr.height / 2, w: m.w === undefined ? 1 : m.w, x: m.x || 0, r: m.reach || 400 }); });
-    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
-    // the path's centre x and half-width at page y
-    function pathAt(pY) {
-      var u = clamp01((pY - pStart) / (pEnd - pStart)), land = ease(clamp01((u - 0.8) / 0.2));
-      var sw = 0.85 * Math.sin(pY / 520) + 0.1 * Math.sin(pY / 171 + 1.3) + 0.05 * Math.sin(pY / 97 + 0.4);
-      var cx = mx + BW * PATH_SWAY * Math.max(-1, Math.min(1, sw)) * (1 - land) + (tx - mx) * land;
-      var w = bHw + (PATH_W0 * BW - bHw) * Math.pow(1 - u, 0.9);
-      for (var m = 0; m < marks.length; m++) { var g = (pY - marks[m].y) / marks[m].r; g = Math.exp(-g * g); w *= 1 + (marks[m].w - 1) * g; cx += marks[m].x * BW * g; }
-      return [cx, w];
-    }
-    // 1 inside the path (window x, page y), easing to 0 over a short soft edge
-    function inPath(x, pY) {
-      if (pY < pStart || pY > pEnd + tr.height * 1.5) return 0;
-      var pp = pathAt(pY);
-      return clamp01((pp[1] - Math.abs(x - pp[0])) / 24 + 0.5) * clamp01((pY - pStart) / 40 + 0.5);
-    }
-    var dt = still ? 1 : Math.min(0.1, Math.max(0, (now - lastT) / 1000)); lastT = now;
-    var link = Math.max(110, Math.min(170, BW * 0.13)), pts = [], n = blue.length;
-    var webR = link * 0.95;
-    // take free node i (at window x, y) into the web, linked to the closest web nodes in a tall,
-    // narrow reach. False when the spot is crowded.
-    function catchNode(i, x, y, force, pageY) {
-      var gy = pageY === undefined ? y + sY : pageY;
-      if (!force) for (var w = 0; w < web.length; w++) { var ox = web[w].x - x, oy = web[w].y - gy; if (ox * ox + oy * oy < WEB_GAP * WEB_GAP) return null; }
-      // every node drifts on its own slow heading; its reach is short and differs per node,
-      // so some nodes knit tight little clusters and others make the odd longer strand
-      var ang = rnd() * 6.2832, sp = 5 + 9 * rnd(), reachK = 0.35 + 0.75 * Math.pow(rnd(), 1.4);
-      var nn = { x: x, y: gy, hx: x, hy: gy, vx: 0, vy: 0, k: 0, nb: [], rk: reachK, want: 2 + (rnd() < LINK_P[1] ? 1 : 0) + (rnd() < LINK_P[2] ? 1 : 0), dx: Math.cos(ang) * sp, dy: Math.sin(ang) * sp }, near = [];
-      for (w = 0; w < web.length; w++) {
-        var ex = (web[w].x - x) / (webR * reachK * 1.15), ey = (web[w].y - gy) / (webR * reachK), e2 = ex * ex + ey * ey;
-        if (e2 < 1 && web[w].k < MAX_BONDS) near.push([e2, web[w]]);
-      }
-      // sparse core links (about a fifth of a full web): a first link only some of the time,
-      // to the closest web node or to one picked at random from the whole reach (long or
-      // short), and now and then a second. Short links pull their nodes together; long links
-      // hold their length. Each link gets its own weight, so strands are strong or faint.
-      near.sort(function (u, v) { return u[0] - v[0]; });
-      var pick = [];
-      for (var lp = 0; lp < LINK_P.length && near.length; lp++) {
-        if (rnd() >= LINK_P[lp]) continue;
-        pick.push(near.splice(rnd() < 0.75 ? 0 : Math.floor(rnd() * near.length), 1)[0]);
-      }
-      for (w = 0; w < pick.length; w++) {
-        var o = pick[w][1], od = Math.sqrt((o.x - x) * (o.x - x) + (o.y - gy) * (o.y - gy)), long = pick[w][0] > 0.3;
-        edges.push({ a: nn, b: o, s: 1, f: 0, w: 0.45 + 0.55 * Math.pow(rnd(), 0.8), rest: od }); nn.k++; o.k++; nn.nb.push(o); o.nb.push(nn);
-      }
-      // a node linked into a cluster drifts with it, give or take a little
-      if (pick.length) { var o0 = pick[0][1]; nn.dx = o0.dx * 0.8 + nn.dx * 0.2; nn.dy = o0.dy * 0.8 + nn.dy * 0.2; }
-      // now and then a core node reaches out to a free node drifting nearby
-      if (rnd() < FREE_LINK_P) {
-        var fi = -1, fd = 1e9;
-        for (var q4 = 0; q4 < n; q4++) { if (q4 === i) continue; var fx = blue[q4].px - x, fy2 = blue[q4].py - y, f2 = fx * fx + fy2 * fy2; if (f2 > 40 * 40 && f2 < link * link * 4 && f2 < fd && rnd() < 0.7) { fd = f2; fi = q4; } }
-        if (fi >= 0) edges.push({ a: nn, free: blue[fi], s: 1, f: 0, w: 0.25 + 0.5 * rnd(), rest: 0 });
-      }
-      nn.f = 0;
-      web.push(nn);
-      // the free node starts again just past the edge the page is scrolling toward, under the
-      // path, so the part of the network the path feeds on keeps its share of nodes
-      if (i < 0) return nn;
-      var fb = blue[i];
-      fb.py = dsy < 0 ? rnd() * 12 : BH - rnd() * 12;
-      var rp = pathAt(fb.py + sY); fb.px = Math.max(0, Math.min(BW - 1, rp[0] + (rnd() * 2 - 1) * Math.max(rp[1], BW * 0.12) * 1.2));
-      return nn;
-    }
-    // free nodes drift and move with their own share of the scroll, wrapping at the edges
-    var dsy = lastSy === null ? 0 : sy - lastSy; lastSy = sy;
-    var drift = still ? 0 : 1, sY = window.scrollY;
-    for (var i = 0; i < n; i++) {
+    bx.globalAlpha = 1 - 0.5 * Math.max(0, Math.min(1, sy / Math.max(1, H * 0.8)));
+    var link = Math.max(110, Math.min(170, BW * 0.13)), pts = [];
+    for (var i = 0; i < blue.length; i++) {
       var b = blue[i];
-      var y0 = b.py;
-      b.px += b.vx * drift * dt; b.py += b.vy * drift * dt - dsy * b.z;
-      var yU = b.py;
-      b.px = (b.px % BW + BW) % BW; b.py = (b.py % BH + BH) % BH;
-      var x = b.px, y = b.py, inT = inPath(x, y + sY);
-      // the path takes free nodes into the web as they travel through it. The chance grows with
-      // the page distance the node covered this frame, and the catch lands at a random point
-      // along that stretch, so a fast scroll builds the same web a slow one does
-      if (web.length < WEB_MAX && !still && dsy && rnd() < 1 - Math.exp(-Math.abs(dsy) * (1 - b.z) / CATCH_LEN)) {
-        var tt = rnd(), wy = y0 + (yU - y0) * tt, pgy = wy + sY - dsy + dsy * tt;
-        if (wy >= 0 && wy <= BH && inPath(x, pgy) >= 0.5 && catchNode(i, x, wy, false, pgy)) { x = b.px; y = b.py; inT = 0; }
-      }
-      touched[i] = inT;
-      pts.push([x, y, b.id, mask(x, y), field(x, y)]);
+      var x = ((b.x + b.vx * t) % BW + BW) % BW, y = ((b.y + b.vy * t - sy * b.z) % BH + BH) % BH;
+      pts.push([x, y, b.id]);
     }
-    for (i = 0; i < n; i++) for (var j = i + 1; j < n; j++) {
+    bx.lineWidth = 1;
+    for (i = 0; i < pts.length; i++) for (var j = i + 1; j < pts.length; j++) {
       var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d = Math.sqrt(dx * dx + dy * dy);
-      var mx2 = (pts[i][0] + pts[j][0]) / 2, my2 = (pts[i][1] + pts[j][1]) / 2, id = i * n + j;
-      // each link reads the field at its midpoint: strength sets its reach, its weight, its
-      // brightness and whether it is drawn at all (fewer links where the field is low)
-      var str = Math.min(pts[i][4], pts[j][4], field(mx2, my2)), lw = 0.6 + 0.8 * str;
-      if (d >= link * (0.82 + 0.18 * str)) continue;
-      var k = (0.3 + 0.7 * str) * 0.65, r = rank[id]; // about a third fewer links than before
-      var fade = Math.max(0, Math.min(1, (k - r) / 0.08));
-      var al = 0.8 * (1 - d / (link * (0.82 + 0.18 * str))) * str * fade;
-      al = Math.min(1, al * unveil(mx2));
-      if (al < 0.004) continue;
-      bx.lineWidth = lw;
-      bx.strokeStyle = "rgba(88,102,115," + al.toFixed(3) + ")";
-      bx.beginPath(); bx.moveTo(pts[i][0], pts[i][1]); bx.lineTo(pts[j][0], pts[j][1]); bx.stroke();
-    }
-    // the web: nodes pinned to the page, so it runs back up past the top of the window to where
-    // it began. Its links are kept: full strength while the triangle is on them, then settling
-    // at half strength and staying. Each link is a spring a little shorter than it was made, so
-    // the web draws together and clumps behind the triangle.
-    // web nodes keep trying to link to each other after they join: any web node with fewer links
-    // than it wants reaches for the nearest web node in its reach that it is not linked to yet
-    // (a few nodes per frame, so this stays cheap)
-    if (!still) for (var lk = 0; lk < Math.min(24, web.length); lk++) {
-      var La = web[Math.floor(rnd() * web.length)]; if (!La.nb || La.k >= La.want || La.k >= MAX_BONDS) continue;
-      var rR = link * (0.9 + 0.5 * (La.rk || 0.7)), Lb = null, Ld = rR * rR;
-      for (var lw2 = 0; lw2 < web.length; lw2++) {
-        var C = web[lw2]; if (C === La || C.k >= MAX_BONDS || La.nb.indexOf(C) >= 0) continue;
-        var cx3 = C.x - La.x, cy3 = C.y - La.y, c2 = cx3 * cx3 + cy3 * cy3; if (c2 < Ld) { Ld = c2; Lb = C; }
-      }
-      if (Lb) { edges.push({ a: La, b: Lb, s: 1, f: 0, w: 0.45 + 0.55 * Math.pow(rnd(), 0.8), rest: Math.sqrt(Ld) }); La.k++; Lb.k++; La.nb.push(Lb); Lb.nb.push(La); }
-      
-    }
-    for (var e = 0; e < edges.length; e++) {
-      var E = edges[e], ax = E.a.x, ay = E.a.y - sY, bx2 = E.free ? E.free.px : E.b.x, by = E.free ? E.free.py : E.b.y - sY;
-      if (E.free) { // a reach out to a free node lets go once that node drifts too far away
-        var rfx = bx2 - ax, rfy = by - ay;
-        if (rfx * rfx + rfy * rfy > link * link * 3) { edges.splice(e--, 1); continue; }
-      }
-      // full strength while a link is in the lower part of the window, where the path is being
-      // revealed, settling to half strength once it has scrolled up past that
-      E.s = Math.max(ay, by) > BH * 0.15 ? 1 : Math.max(BOND_FLOOR, E.s - dt / 8);
-      E.f = still ? 1 : Math.min(1, E.f + dt / WEB_FADE_IN); // links fade in slowly
-      if (!still && !E.free) {
-        var ddx = E.b.x - E.a.x, ddy = E.b.y - E.a.y, dd = Math.sqrt(ddx * ddx + ddy * ddy) || 1, ff = 0.7 * E.w * (dd - E.rest) / dd * dt;
-        E.a.vx += ddx * ff; E.a.vy += ddy * ff; E.b.vx -= ddx * ff; E.b.vy -= ddy * ff;
-      }
-      if (Math.max(ay, by) < -40 || Math.min(ay, by) > BH + 40) continue;
-      var fe = ease(E.f);
-      if (E.o && showPath) { // the orange path: one chain of core nodes down the tip's track
-        bx.lineWidth = 1.5; bx.strokeStyle = "rgba(212,145,104," + Math.min(1, 0.5 * fe * unveil((ax + bx2) / 2)).toFixed(3) + ")";
-      } else {
-        bx.lineWidth = 0.6 + 1.1 * E.s * E.w;
-        bx.strokeStyle = "rgba(108,125,142," + Math.min(1, 0.95 * E.s * E.w * fe * unveil((ax + bx2) / 2)).toFixed(3) + ")";
-      }
-      bx.beginPath(); bx.moveTo(ax, ay); bx.lineTo(bx2, by); bx.stroke();
-    }
-    for (w = 0; w < web.length; w++) {
-      var W2 = web[w];
-      if (!still) {
-        // a weak pull home keeps the web where it was built, so the springs clump it rather than
-        // drag it away; nodes that stray too far sideways drift back toward the centre line
-        // the home itself drifts slowly, so the whole web keeps moving like the free network
-        // nodes on the orange line drift only a little and are held near the path's centre line
-        var dk = W2.tip ? 0.3 : 1;
-        W2.hx += (W2.dx || 0) * dk * dt; W2.hy += (W2.dy || 0) * dk * dt;
-        if (W2.tip) { var cl = pathAt(W2.y)[0]; W2.hx += (cl - W2.hx) * 0.5 * dt; }
-        W2.vx += (W2.hx - W2.x) * 0.25 * dt; W2.vy += (W2.hy - W2.y) * 0.25 * dt;
-        var wp = pathAt(W2.y), side = W2.x - wp[0], lim = wp[1] * 1.15 + 20; // stray past the path's edge and drift back
-        if (Math.abs(side) > lim) { W2.vx -= (side - Math.sign(side) * lim) * 1.2 * dt; W2.hx -= (side - Math.sign(side) * lim) * 0.5 * dt; if (W2.dx * side > 0) W2.dx = -W2.dx; }
-        W2.vx *= Math.max(0, 1 - 2 * dt); W2.vy *= Math.max(0, 1 - 2 * dt); W2.x += W2.vx * dt; W2.y += W2.vy * dt;
-      }
-      var wy = W2.y - sY;
-      if (wy < -10 || wy > BH + 10) continue;
-      W2.f = still ? 1 : Math.min(1, (W2.f || 0) + dt / WEB_FADE_IN);
-      bx.fillStyle = "rgba(118,134,150," + (0.9 * ease(W2.f)).toFixed(3) + ")";
-      bx.beginPath(); bx.arc(W2.x, wy, 2.8, 0, 6.2832); bx.fill();
-    }
-    // keep the web from running wild: web nodes far off screen are dropped, farthest first, but
-    // never so many that fewer than WEB_KEEP_OFF are left off screen to carry the web upward
-    var off = [];
-    for (w = 0; w < web.length; w++) { var gyy = web[w].y - sY, far = gyy < 0 ? -gyy : gyy - BH; if (far > 0) off.push([far, web[w]]); }
-    if (off.length > WEB_KEEP_OFF) {
-      off.sort(function (u, v) { return v[0] - u[0]; });
-      var drop = [];
-      for (var q3 = 0; q3 < off.length - WEB_KEEP_OFF && off[q3][0] > BH * WEB_FAR; q3++) drop.push(off[q3][1]);
-      if (drop.length) {
-        web = web.filter(function (N2) { return drop.indexOf(N2) < 0; });
-        edges = edges.filter(function (E2) { var gone = drop.indexOf(E2.a) >= 0 || drop.indexOf(E2.b) >= 0; if (gone) { E2.a.k--; if (E2.b) E2.b.k--; } return !gone; });
-        tip = tip.filter(function (N2) { return drop.indexOf(N2) < 0; });
+      if (d < link) {
+        bx.strokeStyle = "rgba(88,102,115," + (0.8 * (1 - d / link)).toFixed(3) + ")";
+        bx.beginPath(); bx.moveTo(pts[i][0], pts[i][1]); bx.lineTo(pts[j][0], pts[j][1]); bx.stroke();
       }
     }
-    // the install button joins the network as a node: the closest nodes link into it
+    // the install button joins the network as it comes up from below the fold: the closest
+    // nodes link into it in a fan, nearest brightest, with a faint orange glow
+    var tr = target.getBoundingClientRect(), tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    var cv2 = Math.max(0, Math.min(1, (BH * 1.6 - ty) / BH)); cv2 = cv2 * cv2 * (3 - 2 * cv2);
+    var ga = bx.globalAlpha;
     if (cv2 > 0.01) {
+      bx.globalAlpha = 1;
       var reach = link * 2.6, order = [];
-      for (i = 0; i < n; i++) { var ddx = pts[i][0] - tx, ddy = pts[i][1] - ty, dd = Math.sqrt(ddx * ddx + ddy * ddy); if (dd < reach) order.push([dd, i]); }
+      for (i = 0; i < pts.length; i++) { var ddx = pts[i][0] - tx, ddy = pts[i][1] - ty, dd = Math.sqrt(ddx * ddx + ddy * ddy); if (dd < reach) order.push([dd, i]); }
       order.sort(function (u, v) { return u[0] - v[0]; });
-      // a fan of lines converging on it, nearest brightest, like the rays in the sketch
       for (var o = 0; o < Math.min(12, order.length); o++) {
         var ii = order[o][1], fa = 0.5 * cv2 * Math.pow(1 - order[o][0] / reach, 0.7) * (1 - o / 14);
         bx.lineWidth = 0.7 + 0.6 * cv2;
@@ -1266,61 +1014,15 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
       bx.fillStyle = gl; bx.fillRect(tx - 220, ty - 220, 440, 440);
     }
     target.style.setProperty("--glow", cv2.toFixed(3));
-    // nodes stay sharp: they dim with the field and the column, but less than the lines do
+    bx.globalAlpha = ga; bx.lineWidth = 1;
     bx.font = "10px 'JetBrains Mono', 'DejaVu Sans Mono', monospace";
-    for (i = 0; i < n; i++) {
-      var na = Math.min(1, (0.35 + 0.65 * pts[i][4]) * (0.25 + 0.75 * pts[i][3]) + 0.2 * touched[i]);
-      bx.fillStyle = "rgba(104,120,135," + na.toFixed(3) + ")";
+    for (i = 0; i < pts.length; i++) {
+      bx.fillStyle = "rgba(104,120,135,1)";
       bx.beginPath(); bx.arc(pts[i][0], pts[i][1], 2.8, 0, 6.2832); bx.fill();
-      if (pts[i][2] && pts[i][4] > 0.45) {
-        bx.fillStyle = "rgba(125,135,147," + (0.6 * na).toFixed(3) + ")";
+      if (pts[i][2]) {
+        bx.fillStyle = "rgba(125,135,147,0.6)";
         bx.fillText(pts[i][2] + " [" + Math.round(pts[i][0]) + "," + Math.round(pts[i][1]) + "]", pts[i][0] + 8, pts[i][1] - 6);
       }
-    }
-    // experiment: the orange line runs down the path's centre line. It threads one chain through
-    // web nodes that sit near the centre line, each linked only to the one before and always
-    // further down, so it never doubles back and adds no nodes. It grows as the path is revealed
-    // and the web fills in; a fast scroll can add several steps in one frame.
-    var lastTip = tip[tip.length - 1];
-    for (var tpass = 0; tpass < 8; tpass++) {
-      var fromY = lastTip ? lastTip.y : pStart - TIP_STEP, aimY = fromY + TIP_STEP * 1.5;
-      // normally the next node must be close below; once the chain end has scrolled out of view
-      // above, it may jump down to whatever the web holds on screen, so it never stalls
-      var limY = !lastTip || lastTip.y < sY ? sY + BH : fromY + link * 1.6;
-      var tn = null, tb = 1e9;
-      for (w = 0; w < web.length; w++) {
-        var Wt = web[w]; if (Wt.y <= fromY + TIP_STEP * 0.5 || Wt.y > limY || tip.indexOf(Wt) >= 0) continue;
-        var cp = pathAt(Wt.y), tdx = Wt.x - cp[0]; if (Math.abs(tdx) > cp[1] * 0.35 + 24) continue;
-        var tdy = Wt.y - aimY, t2 = 4 * tdx * tdx + tdy * tdy; // near the centre line, a step down
-        if (t2 < tb) { tb = t2; tn = Wt; }
-      }
-      if (!tn) break;
-      if (lastTip) { edges.push({ a: tn, b: lastTip, o: true, s: 1, f: 0, w: 0.6, rest: Math.sqrt((tn.x - lastTip.x) * (tn.x - lastTip.x) + (tn.y - lastTip.y) * (tn.y - lastTip.y)) }); tn.k++; lastTip.k++; tn.nb.push(lastTip); lastTip.nb.push(tn); }
-      tn.tip = true; tip.push(tn); lastTip = tn;
-    }
-
-    // guides: the contour lines and the path, toggled from the corner panel (or #field)
-    if (showGuides) {
-      bx.setLineDash([4, 5]); bx.lineWidth = 1; bx.font = "11px 'JetBrains Mono', monospace";
-      for (var lv = 0; lv < 4; lv++) for (var side = -1; side <= 1; side += 2) {
-        if (lv === 0 && side > 0) continue;
-        bx.strokeStyle = "rgba(130,220,170,0.7)"; bx.beginPath();
-        for (var yy = 0; yy <= BH; yy += 16) { var cc = contoursAt((window.scrollY + yy) / total), xx = mx + side * cc[lv] * hw; yy ? bx.lineTo(xx, yy) : bx.moveTo(xx, yy); }
-        bx.stroke();
-        var c0 = contoursAt((window.scrollY + 40) / total);
-        bx.fillStyle = "rgba(130,220,170,0.9)"; bx.fillText(Math.round(LEVELS[lv] * 100) + "%", mx + side * c0[lv] * hw + 6, 40);
-      }
-      // the path: its two edges (dashed) and its centre line (dotted), only where it exists
-      for (var pe = -1; pe <= 1; pe++) {
-        bx.strokeStyle = pe ? "rgba(200,90,220,0.8)" : "rgba(200,90,220,0.45)"; bx.setLineDash(pe ? [4, 5] : [1, 6]); bx.beginPath();
-        var pen = false;
-        for (var yy2 = 0; yy2 <= BH; yy2 += 12) {
-          var pg2 = yy2 + sY; if (pg2 < pStart || pg2 > pEnd + tr.height * 1.5) { pen = false; continue; }
-          var pa = pathAt(pg2), px2 = pa[0] + pe * pa[1]; pen ? bx.lineTo(px2, yy2) : bx.moveTo(px2, yy2); pen = true;
-        }
-        bx.stroke();
-      }
-      bx.setLineDash([]);
     }
 
     // soft shade so the text below the mark stays readable
@@ -1366,8 +1068,6 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   }
 
   function start() { build(); if (still) draw(t0); }
-  // with reduced motion the network does not drift, but it still follows the scroll keys
-  if (still) { var sq = false; window.addEventListener("scroll", function () { if (!sq) { sq = true; requestAnimationFrame(function (n) { sq = false; draw(n); }); } }, { passive: true }); }
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(start, 120); });
   build(); requestAnimationFrame(draw);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
