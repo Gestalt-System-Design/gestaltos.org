@@ -264,8 +264,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 
 /* benchmarks placeholder */
 .bench { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-.slot { border: 1px dashed var(--line); border-radius: 2px; padding: 24px; display: grid; gap: 12px; min-width: 0; }
-.slot .val { font-family: var(--mono); font-size: 40px; font-weight: 300; color: var(--slate-dim); line-height: 1; font-variant-numeric: tabular-nums; }
+.slot { border: 1px solid var(--line); border-radius: 2px; padding: 24px; display: grid; gap: 12px; min-width: 0; }
+.slot .val { font-family: var(--mono); font-size: 40px; font-weight: 300; color: var(--orange-pale, var(--text)); line-height: 1; font-variant-numeric: tabular-nums; }
 .slot h3 { font-size: 18px; color: var(--text); }
 .slot p { font-size: 14.5px; color: var(--text-dim); }
 .slot .bar { height: 1px; background: var(--line); position: relative; margin-top: 6px; }
@@ -439,7 +439,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="statusbox" aria-hidden="true">
     STATUS: <b class="o">ALPHA</b><br>
     LICENSE: <b>GPL-3.0</b><br>
-    ENGINES: <b>3 flagship</b><br>
+    ENGINES: <b>5 flagship</b><br>
     RELEASE: <b>1/1/27</b><br>
     MODEL TOKENS / TICKET OP: <b>0</b>
   </div>
@@ -479,7 +479,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         <h3>Control</h3>
         <p class="claim">The plan is stored outside the model.</p>
         <p class="how">Horizon keeps the long plan as chapters of tickets, each with its state, dependencies and success criteria. Routing is rules, so the same ticket takes the same route. Every tool call is checked and logged, and the app shows each agent, its tokens and its stalls live.</p>
-        <p class="via">via ticket-engine + Horizon + access control</p>
+        <p class="via">via ticket-engine + horizon + access-control</p>
       </div>
     </div>
   </div>
@@ -491,8 +491,8 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="wrap">
     <div class="head rv">
       <p class="label">The flagship tools</p>
-      <h2>Three engines that also work on their own.</h2>
-      <p>gestaltOS is a set of small tools that talk to each other only through MCP. Run the whole stack, or use one engine inside the agent setup you already have.</p>
+      <h2>Five engines, each its own service.</h2>
+      <p>gestaltOS is a set of small tools that talk to each other only through MCP. Run the whole stack, or use one engine inside the agent setup you already have. Horizon runs on top of the ticket engine; the others stand alone.</p>
     </div>
 
     <div class="tools">
@@ -576,6 +576,60 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
           <li>When over budget it trims in a fixed order and never drops the procedure or the success criteria.</li>
         </ul>
       </article>
+
+      <article class="tool rv" data-in>
+        <svg viewBox="0 0 200 120" role="img" aria-label="Chapters in rows, joined by dependency lines that meet in one arrow">
+          <g stroke="#586673" stroke-opacity=".35" stroke-width="1"><path d="M0 22H200M0 60H200M0 98H200"/></g>
+          <g stroke="#586673" stroke-width="1.2" fill="none"><path d="M40 22 100 60M100 22 100 60M160 22 100 60M100 60 70 98M100 60 140 98"/></g>
+          <g stroke="#c0612e" stroke-width="1.6" fill="none"><path class="live" pathLength="1" d="M40 22 100 60 140 98"/></g>
+          <circle cx="40" cy="22" r="7" fill="#d2692f" stroke="#3d1f10" stroke-width="2"/>
+          <circle cx="100" cy="22" r="7" fill="#d2692f" stroke="#3d1f10" stroke-width="2"/>
+          <circle cx="160" cy="22" r="7" fill="#586673" stroke="#2b3138" stroke-width="2"/>
+          <circle class="lit" cx="100" cy="60" r="9" fill="#d2692f" stroke="#3d1f10" stroke-width="2"/>
+          <circle cx="100" cy="60" r="3" fill="#ffd9b8"/>
+          <circle cx="70" cy="98" r="7" fill="#21201b" stroke="#586673" stroke-width="1.5"/>
+          <circle class="lit" cx="140" cy="98" r="7" fill="#893f1a" stroke="#3d1f10" stroke-width="2"/>
+          <g font-family="JetBrains Mono, monospace" font-size="8" fill="#8a837b">
+            <text x="6" y="14">merged</text><text x="114" y="56">active</text><text x="150" y="112">gated</text>
+          </g>
+        </svg>
+        <div>
+          <h3>horizon <small>The long plan</small></h3>
+          <p class="promise">Plans above the ticket engine: an epic holds books, a book holds chapters, and each chapter is one ticket project.</p>
+        </div>
+        <ul class="facts">
+          <li>A chapter waits until everything it depends on is merged; until then its tickets cannot be claimed.</li>
+          <li>Each chapter is reviewed before it merges, and a review can send it back.</li>
+          <li>Agents propose changes to the plan. Approving, sending back and publishing are a person's actions.</li>
+        </ul>
+      </article>
+
+      <article class="tool rv" data-in>
+        <svg viewBox="0 0 200 120" role="img" aria-label="A tool call checked at a gate and written to a chained log">
+          <g stroke="#586673" stroke-width="1.2" fill="none"><path d="M18 60H86M114 60H160"/></g>
+          <g stroke="#586673" stroke-opacity=".5" stroke-width="1" fill="none"><path d="M100 74V100M100 100H184"/></g>
+          <g stroke="#c0612e" stroke-width="1.6" fill="none"><path class="live" pathLength="1" d="M18 60H86M114 60H160"/></g>
+          <circle cx="18" cy="60" r="6" fill="#586673" stroke="#2b3138" stroke-width="2"/>
+          <circle class="lit" cx="100" cy="60" r="11" fill="none" stroke="#d2692f" stroke-width="2"/>
+          <circle cx="100" cy="60" r="3.5" fill="#ffd9b8"/>
+          <circle class="lit" cx="166" cy="60" r="7" fill="#d2692f" stroke="#3d1f10" stroke-width="2"/>
+          <g fill="#586673" stroke="#2b3138" stroke-width="1.5">
+            <circle cx="124" cy="100" r="4"/><circle cx="144" cy="100" r="4"/><circle cx="164" cy="100" r="4"/><circle cx="184" cy="100" r="4"/>
+          </g>
+          <g font-family="JetBrains Mono, monospace" font-size="8" fill="#8a837b">
+            <text x="6" y="46">agent</text><text x="88" y="38">allow?</text><text x="150" y="46">tool</text><text x="120" y="116">log</text>
+          </g>
+        </svg>
+        <div>
+          <h3>access-control <small>Who may touch what</small></h3>
+          <p class="promise">Decides, call by call, whether an agent may use a tool or touch a file, repo, ticket or corpus, and keeps the evidence.</p>
+        </div>
+        <ul class="facts">
+          <li>Every tool call is checked on the tool and on any path it names. Both must allow.</li>
+          <li>Decisions go to an append-only, hash-chained log, so a gap or an edit shows.</li>
+          <li>A refusal can be appealed up to the parent agent, then to you. A grant expires; it never widens the rules for good.</li>
+        </ul>
+      </article>
     </div>
   </div>
 </section>
@@ -587,29 +641,33 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     <div class="head rv">
       <p class="label">See it run</p>
       <h2>Every agent on one map.</h2>
-      <p>The gestaltOS app is a native desktop suite for setting up, watching and steering the stack. Two views from the current alpha build.</p>
+      <p>The gestaltOS app is a native desktop suite for setting up, watching and steering the stack. Two views from the current build, with made-up data.</p>
     </div>
     <div class="screens">
       <figure class="shot rv" data-in>
         <div class="frame">
-          <img src="assets/orchestrator.png" width="1280" height="800" loading="lazy" alt="The Orchestrator view: an orchestrator node at the centre, four sessions around it, and their sub-agents with live token rates.">
-          <div class="call r" style="left:68.5%;top:32%;--cd:0.5s"><span>session</span></div>
-          <div class="call l" style="left:55%;top:86.5%;--cd:1.2s"><span>sub-agent, live token rate</span></div>
+          <img src="assets/orchestrator.png" width="1600" height="1000" loading="lazy" alt="The Orchestrator view: sessions and their sub-agents as a live graph, with one coder agent picked and its ticket, tokens, tool calls and memory in the side panel.">
+          <div class="call l" style="left:37.9%;top:32.0%;--cd:0.5s"><span>session</span></div>
+          <div class="call l" style="left:45.4%;top:87.8%;--cd:0.8s"><span>sub-agent, live token rate</span></div>
+          <div class="call l" style="left:74.2%;top:22.5%;--cd:1.1s"><span>the ticket this agent is working</span></div>
+          <div class="call l" style="left:74.2%;top:41.4%;--cd:1.4s"><span>spend so far</span></div>
+          <div class="call l" style="left:74.2%;top:66.6%;--cd:1.7s"><span>why a tool call failed</span></div>
         </div>
         <figcaption>
           <strong>Orchestrator view</strong>
-          <span>The orchestrator, its sessions and their sub-agents as a live graph. Activity, token rate and stalls sit right on the nodes.</span>
+          <span>The orchestrator, its sessions and their sub-agents as a live graph. Pick an agent to see its ticket, what it has spent, its memory reads and the exact reason a tool call failed.</span>
         </figcaption>
       </figure>
       <figure class="shot rv" data-in>
         <div class="frame">
-          <img src="assets/ticket-crosslink.png" width="1280" height="800" loading="lazy" alt="A selected sub-agent with a side panel showing its ticket, lineage, tokens, cache and tool calls.">
-          <div class="call l" style="left:68%;top:27.7%;--cd:0.5s"><span>the ticket this agent is working</span></div>
-          <div class="call l" style="left:68%;top:50.7%;--cd:1.2s"><span>spend so far</span></div>
+          <img src="assets/horizon.png" width="1920" height="1200" loading="lazy" alt="Horizon planning: a book of chapters drawn as a dependency graph, a proposed chapter in dashed outline, and the planning assistant's proposal and conversation on the right.">
+          <div class="call l" style="left:44.2%;top:64.6%;--cd:0.5s"><span>waits on two chapters</span></div>
+          <div class="call l" style="left:82.3%;top:11.8%;--cd:0.9s"><span>a plan change, waiting for you</span></div>
+          <div class="call l" style="left:82.3%;top:72.5%;--cd:1.3s"><span>the planning assistant</span></div>
         </div>
         <figcaption>
-          <strong>From agent to ticket</strong>
-          <span>Select any agent to see which ticket it holds, where it sits in the chain, what it has spent, and the exact reason a tool call failed.</span>
+          <strong>Horizon planning</strong>
+          <span>A book of chapters as a dependency graph, with the planning assistant beside it. The assistant files plan changes as proposals; nothing changes until you approve one.</span>
         </figcaption>
       </figure>
     </div>
@@ -661,30 +719,30 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
   <div class="wrap">
     <div class="head rv">
       <p class="label">Benchmarks</p>
-      <h2>Numbers come with the release.</h2>
-      <p>We are running gestaltOS and other agent harnesses on the same tasks with the same model. The results and the method will be published here.</p>
+      <h2>First numbers: the catalogue.</h2>
+      <p>Measured on catalogue-engine with one model (Qwen3.8 Flash) on 56 coding questions across five open-source repositories, with the same agent working from catalogue packets or from grep, glob and read. Numbers for the whole stack, with the method, come with the release.</p>
     </div>
     <div class="bench">
       <div class="slot rv" data-in style="--d:0.00s">
-        <p class="val">--</p>
-        <h3>Tokens per finished task</h3>
-        <p>How much model work one completed job costs, end to end.</p>
+        <p class="val">&minus;78%</p>
+        <h3>Tool calls per task</h3>
+        <p>4.8 calls on average with packets, against 21.3 with grep, glob and read.</p>
         <div class="bar"></div>
-        <p class="label">Pending</p>
+        <p class="label">Measured, Nov 2026</p>
       </div>
       <div class="slot rv" data-in style="--d:0.16s">
-        <p class="val">--</p>
-        <h3>Run-to-run consistency</h3>
-        <p>How often the same input takes the same route to the same result.</p>
+        <p class="val">84%</p>
+        <h3>Tasks answered correctly</h3>
+        <p>47 of 56 with packets, against 38 of 56 for the same model with grep, glob and read.</p>
         <div class="bar"></div>
-        <p class="label">Pending</p>
+        <p class="label">Measured, Nov 2026</p>
       </div>
       <div class="slot rv" data-in style="--d:0.32s">
-        <p class="val">--</p>
-        <h3>Task success rate</h3>
-        <p>Share of jobs that meet their stated success criteria without a retry.</p>
+        <p class="val">11&ndash;14&times;</p>
+        <h3>Fewer tokens to find the code</h3>
+        <p>Tokens read per relevant file found, on repositories of 124 and 3,200 files. Retrieval only, with no model in the loop.</p>
         <div class="bar"></div>
-        <p class="label">Pending</p>
+        <p class="label">Measured, Oct 2026</p>
       </div>
     </div>
   </div>
@@ -700,50 +758,42 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     </div>
     <div class="perks">
       <div class="perk rv" style="--d:0.00s">
-        <h3>Horizon planner</h3>
-        <p>The long-range plan above the ticket engine. Epics hold books, books hold chapters, and each chapter is a ticket project. A chapter is reviewed before it merges, and you approve changes to the plan.</p>
-      </div>
-      <div class="perk rv" style="--d:0.16s">
-        <h3>Access control</h3>
-        <p>Decides what each agent may touch and keeps a hash-chained log of every decision. It ships in record-only mode; you switch on enforcement after reading the log.</p>
-      </div>
-      <div class="perk rv" style="--d:0.32s">
         <h3>Memory &amp; knowledge</h3>
         <p>One MCP layer over the wiki, agent memory and the code index. Agents read and propose changes; only a dedicated writer task applies them.</p>
       </div>
-      <div class="perk rv" style="--d:0.00s">
+      <div class="perk rv" style="--d:0.16s">
         <h3>Skill handler</h3>
         <p>A skill catalogue agents open by heading, with declared scripts and imports from ClawHub, GitHub or a local folder.</p>
       </div>
-      <div class="perk rv" style="--d:0.16s">
+      <div class="perk rv" style="--d:0.32s">
         <h3>gestaltOS hub</h3>
         <p>Routes notices into agent sessions and closes tickets from worker hand-offs. If a starting context cannot be built, it holds messages and shows an alert in every view until it can.</p>
       </div>
-      <div class="perk rv" style="--d:0.32s">
+      <div class="perk rv" style="--d:0.00s">
         <h3>Orchestrator viewer</h3>
         <p>The live agent graph as its own tool. It runs on its own or inside gestaltOS.</p>
       </div>
-      <div class="perk rv" style="--d:0.00s">
+      <div class="perk rv" style="--d:0.16s">
         <h3>Model routing</h3>
         <p>How requests travel from sessions and agents through LiteLLM to each model, with spend per session and agent.</p>
       </div>
-      <div class="perk rv" style="--d:0.16s">
+      <div class="perk rv" style="--d:0.32s">
         <h3>Halo dashboard</h3>
         <p>Speed, queue, KV cache and power for an AMD Strix Halo model box, and switching its mode.</p>
       </div>
-      <div class="perk rv" style="--d:0.32s">
+      <div class="perk rv" style="--d:0.00s">
         <h3>PicoClaw pack</h3>
         <p>Health, start, stop and restart for the patched agent loop, set up to delegate through tickets by default.</p>
       </div>
-      <div class="perk rv" style="--d:0.00s">
+      <div class="perk rv" style="--d:0.16s">
         <h3>Emergency dashboard</h3>
         <p>A separate one-screen app with Stop, Restart and Doctor buttons that keeps working when the main app does not.</p>
       </div>
-      <div class="perk rv" style="--d:0.16s">
+      <div class="perk rv" style="--d:0.32s">
         <h3>Updates</h3>
         <p>Pulls the latest code, restarts the engines and rebuilds PicoClaw, rolling back if the new build fails.</p>
       </div>
-      <div class="perk rv" style="--d:0.32s">
+      <div class="perk rv" style="--d:0.00s">
         <h3>Voice gadget</h3>
         <p>Optional. An ESP32 pocket device that shows a status card, buzzes for urgent updates and answers short spoken questions.</p>
       </div>
@@ -789,8 +839,8 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         <div class="term">
           <div class="bar"><span class="label">Terminal</span></div>
 <pre><span class="c"># 1. get the code (public from 1/1/27)</span>
-<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltOS.git
-<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestalt-tools.git
+<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltOS
+<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestalt-tools
 
 <span class="c"># 2. try an engine on its own</span>
 <span class="p">$ </span>cd gestalt-tools/ticket-engine &amp;&amp; pip install .
@@ -890,7 +940,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         <ul class="facts">
           <li>Models you type in by name. The installer only downloads models it knows a source for.</li>
           <li>Your cloud provider keys, if you add providers.</li>
-          <li>Tokens for the other engines. They start open on your own machine only. The skill handler gets its tokens from the installer.</li>
+          <li>Turning on access-control enforcement. It installs in record-only mode, so you can read the log first.</li>
           <li>Signing in to JEV or connecting a Halo box, if you use them.</li>
           <li>Anything you already set up. The installer keeps existing services, settings and configs as they are.</li>
         </ul>
@@ -917,8 +967,8 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         <div class="bar">
           <span class="label">Or build it from source, from 1/1/27</span>
         </div>
-<pre id="cmd"><span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltOS.git
-<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestalt-tools.git</pre>
+<pre id="cmd"><span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestaltOS
+<span class="p">$ </span>git clone https://github.com/Gestalt-System-Design/gestalt-tools</pre>
       </div>
     </div>
   </div>
@@ -965,7 +1015,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
     for (var i = 0; i < count; i++) {
       var a = rnd() * Math.PI * 2, s = 3 + rnd() * 5;
       blue.push({ x: rnd() * BW, y: rnd() * BH, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-        id: rnd() < 0.2 ? "N." + Math.floor(rnd() * 99) : "", z: 0.12 + rnd() * 0.3 });
+        id: rnd() < 0.1 ? "N." + Math.floor(rnd() * 99) : "", z: 0.12 + rnd() * 0.3 });
     }
   }
 
@@ -1121,7 +1171,7 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
 
   var btn = document.getElementById("copy");
   if (btn) btn.addEventListener("click", function () {
-    var text = "git clone https://github.com/Gestalt-System-Design/gestaltOS.git\ngit clone https://github.com/Gestalt-System-Design/gestalt-tools.git";
+    var text = "git clone https://github.com/Gestalt-System-Design/gestaltOS\ngit clone https://github.com/Gestalt-System-Design/gestalt-tools";
     var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(function () { window.getSelection().selectAllChildren(document.getElementById("cmd")); });
