@@ -263,7 +263,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 @media (max-width: 480px) { .uses { grid-template-columns: 1fr; } }
 
 /* benchmarks placeholder */
-.bench { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.bench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .slot { border: 1px solid var(--line); border-radius: 2px; padding: 24px; display: grid; gap: 12px; min-width: 0; }
 .slot .val { font-family: var(--mono); font-size: 40px; font-weight: 300; color: var(--orange-pale, var(--text)); line-height: 1; font-variant-numeric: tabular-nums; }
 .slot h3 { font-size: 18px; color: var(--text); }
@@ -736,13 +736,6 @@ footer p { font-family: var(--mono); font-size: 11px; color: var(--tan); letter-
         <p>47 of 56 with packets, against 38 of 56 for the same model with grep, glob and read.</p>
         <div class="bar"></div>
         <p class="label">Measured, Nov 2026</p>
-      </div>
-      <div class="slot rv" data-in style="--d:0.32s">
-        <p class="val">11&ndash;14&times;</p>
-        <h3>Fewer tokens to find the code</h3>
-        <p>Tokens read per relevant file found, on repositories of 124 and 3,200 files. Retrieval only, with no model in the loop.</p>
-        <div class="bar"></div>
-        <p class="label">Measured, Oct 2026</p>
       </div>
     </div>
   </div>
