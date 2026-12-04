@@ -4,6 +4,5 @@ Public GitHub Pages site for **gestaltOS** (`https://gestaltos.org`).
 
 - Source of the alpha landing page (static `index.html` + `assets/`).
 - Custom domain: `gestaltos.org` (see `CNAME`).
-- Wiki stub: `/wiki/` (static; not GitHub Wiki — Pages cannot host `.wiki.git` natively).
 
-Private product work stays in `Gestalt-System-Design/gestaltOS` and related private repos. This repo is the public web surface only.
+The product code lives in `Gestalt-System-Design/gestaltOS` and `Gestalt-System-Design/gestalt-tools`, which go public under GPL-3.0 on January 1, 2027. This repo is the website only.
